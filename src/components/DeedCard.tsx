@@ -17,6 +17,7 @@ interface DeedCardProps {
   gameState: GameState;
   viewerPlayerId?: string | null;
   allowManage?: boolean;
+  allowRequestPurchase?: boolean;
   compact?: boolean;
   onDispatch?: (action: GameAction) => void;
 }
@@ -26,6 +27,7 @@ export const DeedCard: React.FC<DeedCardProps> = ({
   gameState,
   viewerPlayerId,
   allowManage = false,
+  allowRequestPurchase = false,
   compact = false,
   onDispatch,
 }) => {
@@ -202,6 +204,33 @@ export const DeedCard: React.FC<DeedCardProps> = ({
               </strong>
             </div>
           </div>
+
+          {/* Request Property Purchase Button on Unowned Deeds for Players */}
+          {allowRequestPurchase && onDispatch && viewerPlayerId && ps.ownerId === null && (
+            <div className="pt-2.5 border-t border-black/15">
+              {(gameState.propertyPurchaseRequests ?? []).some(
+                (r) => r.playerId === viewerPlayerId && r.propertyId === def.id,
+              ) ? (
+                <div className="w-full py-2.5 px-3 rounded-xl bg-amber-100 border-2 border-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm text-center">
+                  ⏳ Waiting for Banker Verification…
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onDispatch({
+                      type: 'REQUEST_PROPERTY_PURCHASE',
+                      playerId: viewerPlayerId,
+                      propertyId: def.id,
+                    })
+                  }
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#0F172A] text-[#FFD15C] hover:bg-[#1E293B] font-extrabold text-xs sm:text-sm transition shadow"
+                >
+                  Request to Purchase ({formatCurrency(def.price)}) — Banker Approves
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Direct Property Management Buttons (High-Contrast Tactile Buttons) */}
           {allowManage && onDispatch && ps.ownerId === activeActorId && (

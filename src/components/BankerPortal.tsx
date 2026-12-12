@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
+  BellRing,
   Building2,
   CarFront,
+  Check,
   Crown,
   Gavel,
   Home,
@@ -156,6 +158,12 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
     ? gameState.players.find((p) => p.id === cashModalPlayerId)
     : null;
 
+  const pendingPurchases = gameState.propertyPurchaseRequests ?? [];
+  const pendingPayouts = gameState.payoutRequests ?? [];
+  const pendingFp = gameState.freeParkingRequests ?? [];
+  const totalPendingApprovals =
+    pendingPurchases.length + pendingPayouts.length + pendingFp.length;
+
   return (
     <div className="min-h-screen text-white pb-14">
       {/* High-Visibility Sticky Device / Proxy / Demo Switcher Header */}
@@ -172,7 +180,12 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
               }`}
             >
               <Landmark className="w-4 h-4" />
-              Banker Portal
+              <span>Banker Portal</span>
+              {totalPendingApprovals > 0 && (
+                <span className="ml-0.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold animate-pulse">
+                  {totalPendingApprovals}
+                </span>
+              )}
             </button>
 
             {gameState.players.map((p) => {
@@ -290,6 +303,217 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
         /* MAIN BANKER COMMAND CENTER                                            */
         /* ===================================================================== */
         <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
+          {/* Pending Player Verification & Approval Inbox (Property Purchases, Pass GO, Free Parking) */}
+          {totalPendingApprovals > 0 && (
+            <section className="rounded-3xl bg-gradient-to-r from-[#2A220E] via-[#1E3328] to-[#192F26] border-2 border-[#FFD15C] p-5 space-y-3.5 shadow-2xl">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2.5 text-[#FFD15C] font-display text-lg font-extrabold">
+                  <BellRing className="w-6 h-6 animate-bounce" />
+                  <span>Pending Banker Verification ({totalPendingApprovals})</span>
+                </div>
+                <span className="text-xs sm:text-sm text-[#D7EBE2] font-medium">
+                  Verify player&apos;s board position before approving
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {/* 1. Property Purchase Verification Requests */}
+                {pendingPurchases.map((req) => {
+                  const p = gameState.players.find((x) => x.id === req.playerId);
+                  const tok = PLAYER_TOKENS.find((t) => t.id === p?.token);
+                  const def = PROPERTY_BY_ID[req.propertyId];
+                  if (!p || !def) return null;
+                  return (
+                    <div
+                      key={req.id}
+                      className="rounded-2xl bg-[#0B1712] border-2 border-emerald-400/60 p-4 flex items-center justify-between flex-wrap gap-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{tok?.emoji}</span>
+                        <div>
+                          <div className="text-base font-extrabold text-white flex items-center gap-2 flex-wrap">
+                            <span>{p.name} requests to PURCHASE</span>
+                            <span
+                              style={{ backgroundColor: def.colorHex }}
+                              className={`px-2.5 py-0.5 rounded-md text-sm font-extrabold ${
+                                def.textOnColor === '#0D1311' ? 'text-[#0B1712]' : 'text-white'
+                              }`}
+                            >
+                              {def.name}
+                            </span>
+                            <span className="font-currency text-[#FFD15C]">
+                              ({formatCurrency(req.price)})
+                            </span>
+                          </div>
+                          <div className="text-xs sm:text-sm text-[#D7EBE2] font-medium mt-0.5">
+                            Verify landed on <strong>Board Space #{def.boardPosition}</strong> •{' '}
+                            {p.name}&apos;s Cash:{' '}
+                            <strong className="font-currency text-[#4ADE80]">
+                              {formatCurrency(p.cash)}
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({
+                              type: 'APPROVE_PROPERTY_PURCHASE',
+                              requestId: req.id,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm hover:bg-emerald-300 shadow"
+                        >
+                          <Check className="w-4 h-4" />
+                          Verify &amp; Approve ({formatCurrency(req.price)})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDispatch({
+                              type: 'DISMISS_PROPERTY_PURCHASE',
+                              requestId: req.id,
+                            });
+                            onDispatch({
+                              type: 'START_AUCTION',
+                              propertyId: def.id,
+                              startingBid: 10,
+                            });
+                          }}
+                          className="px-3 py-2.5 rounded-xl bg-purple-500/25 border-2 border-purple-400/60 text-purple-100 font-extrabold text-xs sm:text-sm hover:bg-purple-500/35"
+                        >
+                          🔨 Auction Instead
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({
+                              type: 'DISMISS_PROPERTY_PURCHASE',
+                              requestId: req.id,
+                            })
+                          }
+                          className="px-3 py-2.5 rounded-xl bg-rose-500/20 border-2 border-rose-400/60 text-rose-200 font-extrabold text-sm hover:bg-rose-500/35"
+                        >
+                          Deny
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* 2. Pass GO & Bank Card Payout Requests */}
+                {pendingPayouts.map((req) => {
+                  const p = gameState.players.find((x) => x.id === req.playerId);
+                  const tok = PLAYER_TOKENS.find((t) => t.id === p?.token);
+                  if (!p) return null;
+                  return (
+                    <div
+                      key={req.id}
+                      className="rounded-2xl bg-[#0B1712] border-2 border-[#FFD15C]/65 p-4 flex items-center justify-between flex-wrap gap-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{tok?.emoji}</span>
+                        <div>
+                          <div className="text-base font-extrabold text-white">
+                            {p.name} requests{' '}
+                            <span className="font-currency text-[#4ADE80]">
+                              +{formatCurrency(req.amount)}
+                            </span>{' '}
+                            from Bank
+                          </div>
+                          <div className="text-xs sm:text-sm text-[#FFE08A] font-semibold">
+                            Reason: {req.reason}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({ type: 'APPROVE_BANK_PAYOUT', requestId: req.id })
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm hover:bg-emerald-300 shadow"
+                        >
+                          <Check className="w-4 h-4" />
+                          Approve +{formatCurrency(req.amount)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({ type: 'DISMISS_BANK_PAYOUT', requestId: req.id })
+                          }
+                          className="px-3.5 py-2.5 rounded-xl bg-rose-500/20 border-2 border-rose-400/60 text-rose-200 font-extrabold text-sm hover:bg-rose-500/35"
+                        >
+                          Deny
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* 3. Free Parking Claim Requests */}
+                {pendingFp.map((req) => {
+                  const p = gameState.players.find((x) => x.id === req.playerId);
+                  const tok = PLAYER_TOKENS.find((t) => t.id === p?.token);
+                  if (!p) return null;
+                  return (
+                    <div
+                      key={req.id}
+                      className="rounded-2xl bg-[#0B1712] border-2 border-amber-400/75 p-4 flex items-center justify-between flex-wrap gap-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{tok?.emoji}</span>
+                        <div>
+                          <div className="text-base font-extrabold text-white">
+                            {p.name} landed on Free Parking!
+                          </div>
+                          <div className="text-xs sm:text-sm text-amber-300 font-bold">
+                            Requests Free Parking Vault:{' '}
+                            <span className="font-currency">
+                              {formatCurrency(gameState.freeParkingPot)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({
+                              type: 'CLAIM_FREE_PARKING',
+                              playerId: p.id,
+                              approvedByBanker: true,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 text-[#0B1712] font-extrabold text-sm hover:bg-amber-300 shadow"
+                        >
+                          <Check className="w-4 h-4" />
+                          Award {formatCurrency(gameState.freeParkingPot)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onDispatch({
+                              type: 'DISMISS_FREE_PARKING_REQUEST',
+                              requestId: req.id,
+                            })
+                          }
+                          className="px-3.5 py-2.5 rounded-xl bg-rose-500/20 border-2 border-rose-400/60 text-rose-200 font-extrabold text-sm hover:bg-rose-500/35"
+                        >
+                          Deny
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* Winner Banner */}
           {winner && (
             <div className="rounded-3xl bg-gradient-to-r from-amber-500/30 via-[#FFD15C]/30 to-emerald-500/30 border-2 border-[#FFD15C] p-6 flex items-center justify-between flex-wrap gap-4 shadow-2xl">
@@ -1165,6 +1389,31 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                     className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 font-currency font-bold text-base text-white"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#D7EBE2] mb-1">
+                  Pass GO &amp; Bank Payouts on Player Phones
+                </label>
+                <select
+                  value={gameState.rules.passGoPlayerMode}
+                  onChange={(e) =>
+                    onDispatch({
+                      type: 'UPDATE_RULES',
+                      rules: {
+                        passGoPlayerMode: e.target.value as 'request_approval' | 'banker_only',
+                      },
+                    })
+                  }
+                  className="w-full rounded-xl bg-[#0B1712] border-2 border-[#FFD15C]/50 px-3 py-2.5 text-sm font-bold text-white"
+                >
+                  <option value="request_approval">
+                    Players Can Request $200 → Banker Must Approve (Default)
+                  </option>
+                  <option value="banker_only">
+                    Banker-Only: Only Banker Can Send Pass GO ($200)
+                  </option>
+                </select>
               </div>
 
               <div>

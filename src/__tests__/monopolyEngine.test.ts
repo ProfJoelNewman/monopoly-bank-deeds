@@ -680,3 +680,65 @@ describe('Deep Edge Cases & 350-Step Accounting Invariant Stress Simulation', ()
     }
   });
 });
+
+describe('Banker Verification Workflows: Pass GO Requests, Banker-Only Mode & Property Purchase Requests', () => {
+  it('requires Banker approval for player Pass GO requests and blocks requests in Banker-Only mode', () => {
+    let { state, p1 } = setupFourPlayerGame();
+
+    // Player requests Pass GO -> cash stays $1,500 until Banker approves!
+    const reqRes = applyGameAction(state, { type: 'REQUEST_PASS_GO', playerId: p1 });
+    expect(reqRes.ok).toBe(true);
+    state = reqRes.state;
+    expect(state.players[0].cash).toBe(1500);
+    expect(state.payoutRequests).toHaveLength(1);
+
+    // Banker approves request -> cash becomes $1,700 and queue empties
+    state = mustApply(state, {
+      type: 'APPROVE_BANK_PAYOUT',
+      requestId: state.payoutRequests[0].id,
+    });
+    expect(state.players[0].cash).toBe(1700);
+    expect(state.payoutRequests).toHaveLength(0);
+
+    // Switch to Banker-Only mode -> player Pass GO requests rejected, Banker PASS_GO works
+    state = mustApply(state, {
+      type: 'UPDATE_RULES',
+      rules: { passGoPlayerMode: 'banker_only' },
+    });
+    const blockedReq = applyGameAction(state, { type: 'REQUEST_PASS_GO', playerId: p1 });
+    expect(blockedReq.ok).toBe(false);
+
+    state = mustApply(state, { type: 'PASS_GO', playerId: p1 });
+    expect(state.players[0].cash).toBe(1900);
+  });
+
+  it('queues player Property Purchase requests for Banker board-spot verification before transferring deed', () => {
+    let { state, p1, p2 } = setupFourPlayerGame();
+
+    // p1 requests to purchase Park Place ($350) -> not owned yet, cash still $1,500
+    state = mustApply(state, {
+      type: 'REQUEST_PROPERTY_PURCHASE',
+      playerId: p1,
+      propertyId: 'park_place',
+    });
+    expect(state.properties.park_place.ownerId).toBeNull();
+    expect(state.players[0].cash).toBe(1500);
+    expect(state.propertyPurchaseRequests).toHaveLength(1);
+
+    // p2 also requests Park Place before Banker decides -> both queued, approval of p1 clears all Park Place requests
+    state = mustApply(state, {
+      type: 'REQUEST_PROPERTY_PURCHASE',
+      playerId: p2,
+      propertyId: 'park_place',
+    });
+    expect(state.propertyPurchaseRequests).toHaveLength(2);
+
+    state = mustApply(state, {
+      type: 'APPROVE_PROPERTY_PURCHASE',
+      requestId: state.propertyPurchaseRequests[0].id,
+    });
+    expect(state.properties.park_place.ownerId).toBe(p1);
+    expect(state.players[0].cash).toBe(1150);
+    expect(state.propertyPurchaseRequests).toHaveLength(0);
+  });
+});

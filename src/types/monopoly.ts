@@ -83,6 +83,7 @@ export interface HouseRules {
   startingCash: number; // default 1500
   passGoAmount: number; // default 200
   landOnGoDouble: boolean; // optional $400 when landing directly on GO
+  passGoPlayerMode: 'request_approval' | 'banker_only'; // players request Banker approval OR only Banker can send
   freeParkingMode: 'classic' | 'jackpot'; // classic = taxes/fines -> Bank; jackpot = taxes/fines -> Free Parking pot
   freeParkingSeed: number; // optional starting/reset seed from Bank (default 0)
   evenBuilding: boolean; // default true
@@ -127,6 +128,23 @@ export interface FreeParkingClaimRequest {
   id: string;
   createdAt: number;
   playerId: string;
+}
+
+export interface BankPayoutRequest {
+  id: string;
+  createdAt: number;
+  playerId: string;
+  kind: 'pass_go' | 'land_go' | 'bank_card';
+  amount: number;
+  reason: string;
+}
+
+export interface PropertyPurchaseRequest {
+  id: string;
+  createdAt: number;
+  playerId: string;
+  propertyId: string;
+  price: number;
 }
 
 export interface LiveAuction {
@@ -178,6 +196,8 @@ export interface GameSnapshotCore {
   trades: TradeOffer[];
   rentRequests: RentRequest[];
   freeParkingRequests: FreeParkingClaimRequest[];
+  payoutRequests: BankPayoutRequest[];
+  propertyPurchaseRequests: PropertyPurchaseRequest[];
   activeAuction: LiveAuction | null;
 }
 
@@ -245,6 +265,25 @@ export type GameAction =
       landedExact?: boolean;
     }
   | {
+      type: 'REQUEST_PASS_GO';
+      playerId: string;
+      landedExact?: boolean;
+    }
+  | {
+      type: 'REQUEST_BANK_PAYOUT';
+      playerId: string;
+      amount: number;
+      reason: string;
+    }
+  | {
+      type: 'APPROVE_BANK_PAYOUT';
+      requestId: string;
+    }
+  | {
+      type: 'DISMISS_BANK_PAYOUT';
+      requestId: string;
+    }
+  | {
       type: 'BANK_PAY_PLAYER';
       playerId: string;
       amount: number;
@@ -304,6 +343,19 @@ export type GameAction =
       propertyId: string;
       priceOverride?: number; // undefined = official list price; custom = auction/grant
       isAuction?: boolean;
+    }
+  | {
+      type: 'REQUEST_PROPERTY_PURCHASE';
+      playerId: string;
+      propertyId: string;
+    }
+  | {
+      type: 'APPROVE_PROPERTY_PURCHASE';
+      requestId: string;
+    }
+  | {
+      type: 'DISMISS_PROPERTY_PURCHASE';
+      requestId: string;
     }
   | {
       type: 'BANK_REASSIGN_PROPERTY';

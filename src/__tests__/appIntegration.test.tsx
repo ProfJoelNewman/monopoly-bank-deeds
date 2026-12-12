@@ -187,12 +187,24 @@ describe('UI Integration Pass 2: Building Houses, Taxes -> Free Parking, Street 
     // Free Parking Vault started at $100 seed + $200 Income Tax + $40 Repairs = $340!
     expect(screen.getAllByText('$340').length).toBeGreaterThan(0);
 
-    // Claim Free Parking pot ($340) from GO / Buy / Pot panel
-    fireEvent.click(screen.getByRole('button', { name: /GO \/ Buy \/ Pot/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Claim Free Parking \(\$340\)/i }));
+    // Player requests Pass GO (+$200), Free Parking ($340), and Property Purchase (Mediterranean Ave $60) — all require Banker verification!
+    fireEvent.click(screen.getByRole('button', { name: /Pass GO \/ Pot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Request Pass GO \(\+\$200\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Request Free Parking \(\$340\)/i }));
 
-    // Switch back to Banker Portal and execute a multi-asset trade via Execute Trade modal
+    fireEvent.click(screen.getByRole('button', { name: /Buy Property/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Request to Buy Mediterranean Avenue \(\$60\)/i }),
+    );
+    expect(screen.getAllByText(/Waiting for Banker Approval/i).length).toBeGreaterThan(0);
+
+    // Switch back to Banker Portal -> approve all 3 pending requests and execute a multi-asset trade!
     fireEvent.click(screen.getByRole('button', { name: /Banker Portal/i }));
+    expect(screen.getByText(/Pending Banker Verification \(3\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Verify & Approve \(\$60\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve \+\$200/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Award \$340/i }));
+
     fireEvent.click(screen.getByRole('button', { name: /Execute Trade/i }));
     const tradeDialog = screen.getByRole('dialog', { name: /Multi-Asset Trade Builder/i });
     // Select Mom's Reading Railroad on the right side

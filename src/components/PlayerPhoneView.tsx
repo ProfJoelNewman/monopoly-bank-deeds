@@ -68,6 +68,7 @@ interface PlayerPhoneViewProps {
 
 type ActionPanel =
   | 'pay_rent'
+  | 'buy_property'
   | 'pay_tax_fp'
   | 'send_cash'
   | 'collect_go_buy'
@@ -360,6 +361,16 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
   );
   const incomingRentBills = gameState.rentRequests.filter((r) => r.tenantId === player.id);
 
+  const myPendingPayouts = (gameState.payoutRequests ?? []).filter(
+    (r) => r.playerId === player.id,
+  );
+  const myPendingPurchases = (gameState.propertyPurchaseRequests ?? []).filter(
+    (r) => r.playerId === player.id,
+  );
+  const myPendingFp = (gameState.freeParkingRequests ?? []).filter(
+    (r) => r.playerId === player.id,
+  );
+
   const repairsCalc = calculateStreetRepairsTotal(
     gameState,
     player.id,
@@ -467,6 +478,84 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
             </div>
           )}
         </div>
+
+        {/* Live Status Banner for Requests Waiting on Banker Verification */}
+        {(myPendingPurchases.length > 0 ||
+          myPendingPayouts.length > 0 ||
+          myPendingFp.length > 0) && (
+          <div className="rounded-3xl bg-amber-950/80 border-2 border-[#FFD15C] p-4 space-y-2.5 shadow-xl">
+            <div className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FFD15C]">
+              ⏳ Waiting for Banker Approval
+            </div>
+
+            {myPendingPurchases.map((req) => {
+              const prop = PROPERTY_BY_ID[req.propertyId];
+              return (
+                <div
+                  key={req.id}
+                  className="rounded-xl bg-[#0B1712] border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm"
+                >
+                  <div>
+                    <span className="font-extrabold text-white">Buy {prop?.name}</span>{' '}
+                    <span className="font-currency font-bold text-[#FFD15C]">
+                      ({formatCurrency(req.price)})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onDispatch({ type: 'DISMISS_PROPERTY_PURCHASE', requestId: req.id })
+                    }
+                    className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-[#D7EBE2] hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              );
+            })}
+
+            {myPendingPayouts.map((req) => (
+              <div
+                key={req.id}
+                className="rounded-xl bg-[#0B1712] border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm"
+              >
+                <div>
+                  <span className="font-extrabold text-white">{req.reason}</span>{' '}
+                  <span className="font-currency font-bold text-emerald-400">
+                    (+{formatCurrency(req.amount)})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDispatch({ type: 'DISMISS_BANK_PAYOUT', requestId: req.id })}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-[#D7EBE2] hover:text-white"
+                >
+                  Cancel
+                </button>
+              </div>
+            ))}
+
+            {myPendingFp.map((req) => (
+              <div
+                key={req.id}
+                className="rounded-xl bg-[#0B1712] border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm"
+              >
+                <span className="font-extrabold text-amber-300">
+                  Claim Free Parking ({formatCurrency(gameState.freeParkingPot)})
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onDispatch({ type: 'DISMISS_FREE_PARKING_REQUEST', requestId: req.id })
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-[#D7EBE2] hover:text-white"
+                >
+                  Cancel
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Urgent Live Banners: Auction, Rent Bills, Incoming Trades, Cash Shortfall */}
         {gameState.activeAuction && !player.isBankrupt && (
@@ -650,7 +739,7 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
         {/* =================================================================== */}
         {bottomTab === 'wallet' && !player.isBankrupt && (
           <div className="space-y-4">
-            {/* Big Thumb-Friendly 2x3 Action Grid */}
+            {/* Big Thumb-Friendly Action Grid */}
             <div className="grid grid-cols-2 gap-3">
               <ActionTile
                 active={activePanel === 'pay_rent'}
@@ -660,11 +749,29 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
                 subtitle="Auto-calculated deeds"
               />
               <ActionTile
+                active={activePanel === 'buy_property'}
+                onClick={() => setActivePanel('buy_property')}
+                icon={<Home className="w-6 h-6 text-emerald-400" />}
+                title="Buy Property"
+                subtitle="Request Banker verify"
+              />
+              <ActionTile
                 active={activePanel === 'pay_tax_fp'}
                 onClick={() => setActivePanel('pay_tax_fp')}
                 icon={<Landmark className="w-6 h-6 text-rose-400" />}
                 title="Pay Bank / Tax"
                 subtitle={`To ${gameState.rules.freeParkingMode === 'jackpot' ? 'Free Parking' : 'Bank'}`}
+              />
+              <ActionTile
+                active={activePanel === 'collect_go_buy'}
+                onClick={() => setActivePanel('collect_go_buy')}
+                icon={<Sparkles className="w-6 h-6 text-amber-300" />}
+                title="Pass GO / Pot"
+                subtitle={
+                  gameState.rules.passGoPlayerMode === 'banker_only'
+                    ? 'Banker issues $200'
+                    : 'Request $200 & Cards'
+                }
               />
               <ActionTile
                 active={activePanel === 'send_cash'}
@@ -680,21 +787,95 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
                 title="Trade"
                 subtitle="Cash + Deeds + Cards"
               />
-              <ActionTile
-                active={false}
-                onClick={() => setBottomTab('deeds')}
-                icon={<Building2 className="w-6 h-6 text-emerald-400" />}
-                title="Manage Properties"
-                subtitle="Build & Mortgage"
-              />
-              <ActionTile
-                active={activePanel === 'collect_go_buy'}
-                onClick={() => setActivePanel('collect_go_buy')}
-                icon={<Sparkles className="w-6 h-6 text-amber-300" />}
-                title="GO / Buy / Pot"
-                subtitle="Pass GO & Free Parking"
-              />
             </div>
+
+            {/* Quick shortcut bar to Manage My Properties (Build Houses / Mortgage) */}
+            <button
+              type="button"
+              onClick={() => setBottomTab('deeds')}
+              className="w-full py-3 px-4 rounded-2xl bg-[#162C23] border-2 border-emerald-400/50 hover:border-emerald-300 flex items-center justify-between text-sm font-extrabold text-white shadow transition"
+            >
+              <span className="flex items-center gap-2.5">
+                <Building2 className="w-5 h-5 text-emerald-400" />
+                <span>Manage Properties (Build Houses / Mortgage)</span>
+              </span>
+              <span className="font-currency text-emerald-300">{myDeeds.length} Deeds →</span>
+            </button>
+
+            {/* PANEL A2: REQUEST TO PURCHASE UNOWNED PROPERTY (BANKER VERIFIED) */}
+            {activePanel === 'buy_property' && (
+              <div className="vault-card rounded-3xl p-5 space-y-4">
+                <div>
+                  <h3 className="font-display text-base sm:text-lg font-extrabold text-emerald-300">
+                    Request Property Purchase
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#D7EBE2] mt-0.5">
+                    Select the unowned space you landed on. The Banker will verify your board spot
+                    and approve the deed transfer.
+                  </p>
+                </div>
+
+                {unownedProperties.length === 0 ? (
+                  <p className="text-sm text-[#D7EBE2] font-medium">
+                    All 28 properties are currently owned! Use <strong>Trade</strong> to acquire
+                    deeds from other players.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-[#FFD15C] mb-1.5">
+                        Unowned Property Landed On ({unownedProperties.length} available)
+                      </label>
+                      <select
+                        value={effectiveBuyPropId}
+                        onChange={(e) => setBuyPropId(e.target.value)}
+                        aria-label="Select unowned property to request"
+                        className="w-full rounded-xl bg-[#0B1712] border-2 border-[#FFD15C]/60 px-3.5 py-3 text-base font-bold text-white"
+                      >
+                        {unownedProperties.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            Space #{d.boardPosition}: {d.name} ({d.groupLabel}) —{' '}
+                            {formatCurrency(d.price)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {effectiveBuyPropId && (
+                      <DeedCard
+                        propertyId={effectiveBuyPropId}
+                        gameState={gameState}
+                        viewerPlayerId={player.id}
+                        allowRequestPurchase
+                        onDispatch={(act) => void onDispatch(act)}
+                      />
+                    )}
+
+                    {myPendingPurchases.some((r) => r.propertyId === effectiveBuyPropId) ? (
+                      <div className="w-full py-3.5 px-4 rounded-2xl bg-amber-500/20 border-2 border-[#FFD15C] text-[#FFE08A] font-extrabold text-sm sm:text-base text-center">
+                        ⏳ Purchase Request Sent — Waiting for Banker Verification
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!effectiveBuyPropId}
+                        onClick={() =>
+                          onDispatch({
+                            type: 'REQUEST_PROPERTY_PURCHASE',
+                            playerId: player.id,
+                            propertyId: effectiveBuyPropId,
+                          })
+                        }
+                        className="w-full py-4 rounded-2xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-base hover:bg-[#FFE08A] shadow-lg transition"
+                      >
+                        Request to Buy {PROPERTY_BY_ID[effectiveBuyPropId]?.name} (
+                        {formatCurrency(PROPERTY_BY_ID[effectiveBuyPropId]?.price ?? 0)})
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* PANEL A: SMART PAY RENT & REQUEST RENT */}
             {activePanel === 'pay_rent' && (
@@ -1212,97 +1393,96 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
               </div>
             )}
 
-            {/* PANEL D: PASS GO / COLLECT WINNINGS / FREE PARKING / BUY PROPERTY / BANKRUPTCY */}
+            {/* PANEL D: REQUEST PASS GO / FREE PARKING / CARD WINNINGS / BANKRUPTCY */}
             {activePanel === 'collect_go_buy' && (
               <div className="vault-card rounded-3xl p-5 space-y-4">
                 <h3 className="font-display text-base sm:text-lg font-extrabold text-emerald-300">
-                  Pass GO, Winnings, Free Parking &amp; Buy Deeds
+                  Pass GO, Free Parking &amp; Card Winnings
                 </h3>
 
-                {/* Pass GO + Claim Free Parking */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => onDispatch({ type: 'PASS_GO', playerId: player.id })}
-                    className="py-3.5 px-3 rounded-2xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm hover:bg-emerald-300 shadow"
-                  >
-                    Pass GO (+{formatCurrency(gameState.rules.passGoAmount)})
-                  </button>
-
-                  {gameState.rules.landOnGoDouble ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDispatch({ type: 'PASS_GO', playerId: player.id, landedExact: true })
-                      }
-                      className="py-3.5 px-3 rounded-2xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm shadow"
-                    >
-                      Land on GO (+{formatCurrency(gameState.rules.passGoAmount * 2)})
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={gameState.freeParkingPot <= 0}
-                      onClick={() =>
-                        onDispatch({ type: 'REQUEST_FREE_PARKING', playerId: player.id })
-                      }
-                      className="py-3.5 px-3 rounded-2xl bg-amber-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-35 shadow"
-                    >
-                      Claim Free Parking ({formatCurrency(gameState.freeParkingPot)})
-                    </button>
-                  )}
-                </div>
-
-                {gameState.rules.landOnGoDouble && gameState.freeParkingPot > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onDispatch({ type: 'REQUEST_FREE_PARKING', playerId: player.id })
-                    }
-                    className="w-full py-3 rounded-2xl bg-amber-400 text-[#0B1712] font-extrabold text-sm shadow"
-                  >
-                    Claim Free Parking Vault ({formatCurrency(gameState.freeParkingPot)})
-                  </button>
-                )}
-
-                {/* Buy Unowned Property at List Price */}
-                {unownedProperties.length > 0 && (
-                  <div className="rounded-2xl bg-[#0B1712] border-2 border-[#FFD15C]/50 p-4 space-y-3">
-                    <div className="text-sm font-extrabold text-[#FFD15C]">
-                      Buy Unowned Property from Bank
+                {/* Pass GO: Banker-Approved Request OR Banker-Only Mode */}
+                {gameState.rules.passGoPlayerMode === 'banker_only' ? (
+                  <div className="rounded-2xl bg-[#0B1712] border-2 border-[#FFD15C]/60 p-4 text-sm text-[#FFE08A] font-bold">
+                    🏦 <strong>Banker-Only Mode:</strong> Only the Banker can send your{' '}
+                    {formatCurrency(gameState.rules.passGoAmount)} Pass GO salary and Bank card
+                    payouts. Let the Banker know when you pass GO!
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <div className="text-xs sm:text-sm text-[#D7EBE2] font-medium">
+                      Requests are sent to the Banker Portal for 1-tap verification:
                     </div>
-                    <select
-                      value={effectiveBuyPropId}
-                      onChange={(e) => setBuyPropId(e.target.value)}
-                      className="w-full rounded-xl bg-[#172E25] border-2 border-white/25 px-3 py-2.5 text-sm font-bold text-white"
-                    >
-                      {unownedProperties.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name} ({d.groupLabel}) — {formatCurrency(d.price)}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDispatch({
-                          type: 'ISSUE_OR_BUY_PROPERTY',
-                          playerId: player.id,
-                          propertyId: effectiveBuyPropId,
-                        })
-                      }
-                      className="w-full py-3 rounded-xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm shadow"
-                    >
-                      Buy {PROPERTY_BY_ID[effectiveBuyPropId]?.name} (
-                      {formatCurrency(PROPERTY_BY_ID[effectiveBuyPropId]?.price ?? 0)})
-                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={myPendingPayouts.some((r) => r.kind === 'pass_go')}
+                        onClick={() =>
+                          onDispatch({ type: 'REQUEST_PASS_GO', playerId: player.id })
+                        }
+                        className="py-3.5 px-4 rounded-2xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm hover:bg-emerald-300 disabled:opacity-45 shadow"
+                      >
+                        {myPendingPayouts.some((r) => r.kind === 'pass_go')
+                          ? '⏳ Pass GO Pending…'
+                          : `Request Pass GO (+${formatCurrency(gameState.rules.passGoAmount)})`}
+                      </button>
+
+                      {gameState.rules.landOnGoDouble && (
+                        <button
+                          type="button"
+                          disabled={myPendingPayouts.some((r) => r.kind === 'land_go')}
+                          onClick={() =>
+                            onDispatch({
+                              type: 'REQUEST_PASS_GO',
+                              playerId: player.id,
+                              landedExact: true,
+                            })
+                          }
+                          className="py-3.5 px-4 rounded-2xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm disabled:opacity-45 shadow"
+                        >
+                          {myPendingPayouts.some((r) => r.kind === 'land_go')
+                            ? '⏳ Land on GO Pending…'
+                            : `Request Land on GO (+${formatCurrency(gameState.rules.passGoAmount * 2)})`}
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={gameState.freeParkingPot <= 0 || myPendingFp.length > 0}
+                        onClick={() =>
+                          onDispatch({ type: 'REQUEST_FREE_PARKING', playerId: player.id })
+                        }
+                        className="py-3.5 px-4 rounded-2xl bg-amber-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-35 shadow"
+                      >
+                        {myPendingFp.length > 0
+                          ? '⏳ Free Parking Pending…'
+                          : `Request Free Parking (${formatCurrency(gameState.freeParkingPot)})`}
+                      </button>
+                    </div>
                   </div>
                 )}
 
-                {/* Community Chest / Chance Payout Presets + Birthday */}
+                {gameState.rules.passGoPlayerMode === 'banker_only' &&
+                  gameState.freeParkingPot > 0 && (
+                    <button
+                      type="button"
+                      disabled={myPendingFp.length > 0}
+                      onClick={() =>
+                        onDispatch({ type: 'REQUEST_FREE_PARKING', playerId: player.id })
+                      }
+                      className="w-full py-3.5 rounded-2xl bg-amber-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-40 shadow"
+                    >
+                      {myPendingFp.length > 0
+                        ? '⏳ Free Parking Claim Pending Banker Approval…'
+                        : `Request Free Parking Vault (${formatCurrency(gameState.freeParkingPot)})`}
+                    </button>
+                  )}
+
+                {/* Community Chest / Chance Payout Requests + Birthday */}
                 <div className="space-y-2">
                   <div className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#D7EBE2]">
-                    Community Chest &amp; Chance Winnings
+                    {gameState.rules.passGoPlayerMode === 'banker_only'
+                      ? 'Player-to-Player Card Sweep'
+                      : 'Request Chance / Community Chest Payout (Banker Approves)'}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -1323,66 +1503,69 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
                         +$10 × {opponents.length} players
                       </div>
                     </button>
-                    {BANK_PAYOUT_PRESETS.slice(0, 5).map((p) => (
-                      <button
-                        key={p.label}
-                        type="button"
-                        onClick={() =>
-                          onDispatch({
-                            type: 'BANK_PAY_PLAYER',
-                            playerId: player.id,
-                            amount: p.amount,
-                            reason: p.reason,
-                          })
-                        }
-                        className="p-3 rounded-xl bg-[#0B1712] border-2 border-white/15 text-left text-sm hover:border-emerald-400"
-                      >
-                        <div className="font-bold text-white truncate">{p.label}</div>
-                        <div className="font-currency font-extrabold text-emerald-400">
-                          +{formatCurrency(p.amount)}
-                        </div>
-                      </button>
-                    ))}
+                    {gameState.rules.passGoPlayerMode !== 'banker_only' &&
+                      BANK_PAYOUT_PRESETS.slice(0, 5).map((p) => (
+                        <button
+                          key={p.label}
+                          type="button"
+                          onClick={() =>
+                            onDispatch({
+                              type: 'REQUEST_BANK_PAYOUT',
+                              playerId: player.id,
+                              amount: p.amount,
+                              reason: p.reason,
+                            })
+                          }
+                          className="p-3 rounded-xl bg-[#0B1712] border-2 border-white/15 text-left text-sm hover:border-emerald-400"
+                        >
+                          <div className="font-bold text-white truncate">{p.label}</div>
+                          <div className="font-currency font-extrabold text-emerald-400">
+                            Request +{formatCurrency(p.amount)}
+                          </div>
+                        </button>
+                      ))}
                   </div>
                 </div>
 
-                {/* Custom Bank Payout */}
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    min={1}
-                    value={customBankClaimAmount}
-                    onChange={(e) => setCustomBankClaimAmount(e.target.value)}
-                    placeholder="$ Amount"
-                    className="w-28 rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 font-currency font-bold text-sm text-white"
-                  />
-                  <input
-                    type="text"
-                    value={customBankClaimReason}
-                    onChange={(e) => setCustomBankClaimReason(e.target.value)}
-                    placeholder="Card description"
-                    className="flex-1 rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 text-sm text-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={!Number(customBankClaimAmount)}
-                    onClick={() => {
-                      const res = onDispatch({
-                        type: 'BANK_PAY_PLAYER',
-                        playerId: player.id,
-                        amount: Number(customBankClaimAmount),
-                        reason: customBankClaimReason || 'Card payout',
-                      });
-                      if (res.ok) {
-                        setCustomBankClaimAmount('');
-                        setCustomBankClaimReason('');
-                      }
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-40"
-                  >
-                    Collect
-                  </button>
-                </div>
+                {/* Custom Bank Payout Request */}
+                {gameState.rules.passGoPlayerMode !== 'banker_only' && (
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      value={customBankClaimAmount}
+                      onChange={(e) => setCustomBankClaimAmount(e.target.value)}
+                      placeholder="$ Amount"
+                      className="w-28 rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 font-currency font-bold text-sm text-white"
+                    />
+                    <input
+                      type="text"
+                      value={customBankClaimReason}
+                      onChange={(e) => setCustomBankClaimReason(e.target.value)}
+                      placeholder="Card description"
+                      className="flex-1 rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 text-sm text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={!Number(customBankClaimAmount)}
+                      onClick={() => {
+                        const res = onDispatch({
+                          type: 'REQUEST_BANK_PAYOUT',
+                          playerId: player.id,
+                          amount: Number(customBankClaimAmount),
+                          reason: customBankClaimReason || 'Card payout',
+                        });
+                        if (res.ok) {
+                          setCustomBankClaimAmount('');
+                          setCustomBankClaimReason('');
+                        }
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-40"
+                    >
+                      Request
+                    </button>
+                  </div>
+                )}
 
                 <div className="pt-2 border-t border-white/15">
                   <button
@@ -1625,7 +1808,9 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
                       propertyId={d.id}
                       gameState={gameState}
                       viewerPlayerId={player.id}
+                      allowRequestPurchase={!player.isBankrupt}
                       compact
+                      onDispatch={(act) => void onDispatch(act)}
                     />
                   ))}
                 </div>

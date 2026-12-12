@@ -29,11 +29,12 @@ export const DEFAULT_HOUSE_RULES: HouseRules = {
   startingCash: 1500,
   passGoAmount: 200,
   landOnGoDouble: false,
+  passGoPlayerMode: 'request_approval',
   freeParkingMode: 'jackpot',
   freeParkingSeed: 0,
   evenBuilding: true,
   enforceBuildingSupply: true,
-  requireBankerApprovalForFreeParking: false,
+  requireBankerApprovalForFreeParking: true,
 };
 
 export interface EngineResult {
@@ -119,6 +120,8 @@ export function createInitialGameState(
     trades: [],
     rentRequests: [],
     freeParkingRequests: [],
+    payoutRequests: [],
+    propertyPurchaseRequests: [],
     activeAuction: null,
     ledger: [
       {
@@ -143,7 +146,9 @@ function cloneSnapshot(state: GameState): GameSnapshotCore {
     rules: state.rules,
     trades: state.trades,
     rentRequests: state.rentRequests,
-    freeParkingRequests: state.freeParkingRequests,
+    freeParkingRequests: state.freeParkingRequests ?? [],
+    payoutRequests: state.payoutRequests ?? [],
+    propertyPurchaseRequests: state.propertyPurchaseRequests ?? [],
     activeAuction: state.activeAuction,
   });
 }
@@ -772,6 +777,10 @@ export function applyGameAction(state: GameState, action: GameAction): EngineRes
       const isDouble = Boolean(action.landedExact && core.rules.landOnGoDouble);
       const payout = isDouble ? core.rules.passGoAmount * 2 : core.rules.passGoAmount;
       player.cash += payout;
+      // Clear any matching pending Pass GO request for this player
+      core.payoutRequests = core.payoutRequests.filter(
+        (r) => !(r.playerId === player.id && (r.kind === 'pass_go' || r.kind === 'land_go')),
+      );
 
       const next = pushUndoAndLedger(state, core, {
         category: 'go',
@@ -781,6 +790,115 @@ export function applyGameAction(state: GameState, action: GameAction): EngineRes
         toLabel: player.name,
       });
       return { ok: true, state: next };
+    }
+
+    case 'REQUEST_PASS_GO': {
+      if (state.rules.passGoPlayerMode === 'banker_only') {
+        return fail('Pass GO is set to Banker-Only — ask the Banker to send your Pass GO salary.');
+      }
+      const player = state.players.find((p) => p.id === action.playerId);
+      if (!player || player.isBankrupt) return fail('Invalid or bankrupt player.');
+      const isDouble = Boolean(action.landedExact && state.rules.landOnGoDouble);
+      const kind = isDouble ? 'land_go' : 'pass_go';
+      const amount = isDouble ? state.rules.passGoAmount * 2 : state.rules.passGoAmount;
+      const existing = (state.payoutRequests ?? []).some(
+        (r) => r.playerId === player.id && r.kind === kind,
+      );
+      if (existing) {
+        return {
+          ok: true,
+          state,
+          notice: `Pass GO (${formatCurrency(amount)}) request is already waiting for Banker approval.`,
+        };
+      }
+      const core = cloneSnapshot(state);
+      core.payoutRequests.push({
+        id: generateId('gpr'),
+        createdAt: Date.now(),
+        playerId: player.id,
+        kind,
+        amount,
+        reason: isDouble ? 'Landed directly on GO (2×)' : 'Passed GO',
+      });
+      return {
+        ok: true,
+        state: {
+          ...state,
+          ...core,
+          updatedAt: Date.now(),
+          version: state.version + 1,
+        },
+        notice: `Requested ${formatCurrency(amount)} (${isDouble ? 'Land on GO' : 'Pass GO'}) — waiting for Banker approval!`,
+      };
+    }
+
+    case 'REQUEST_BANK_PAYOUT': {
+      if (state.rules.passGoPlayerMode === 'banker_only') {
+        return fail('Bank payouts are set to Banker-Only — ask the Banker to credit you.');
+      }
+      const amount = Math.round(action.amount);
+      if (!Number.isFinite(amount) || amount <= 0) return fail('Amount must be greater than $0.');
+      const player = state.players.find((p) => p.id === action.playerId);
+      if (!player || player.isBankrupt) return fail('Invalid or bankrupt player.');
+
+      const core = cloneSnapshot(state);
+      const reason = action.reason.trim() || 'Chance / Community Chest payout';
+      core.payoutRequests.push({
+        id: generateId('bpr'),
+        createdAt: Date.now(),
+        playerId: player.id,
+        kind: 'bank_card',
+        amount,
+        reason,
+      });
+      return {
+        ok: true,
+        state: {
+          ...state,
+          ...core,
+          updatedAt: Date.now(),
+          version: state.version + 1,
+        },
+        notice: `Requested ${formatCurrency(amount)} (${reason}) — waiting for Banker approval!`,
+      };
+    }
+
+    case 'APPROVE_BANK_PAYOUT': {
+      const req = (state.payoutRequests ?? []).find((r) => r.id === action.requestId);
+      if (!req) return fail('Payout request no longer pending.');
+      const core = cloneSnapshot(state);
+      const player = core.players.find((p) => p.id === req.playerId);
+      core.payoutRequests = core.payoutRequests.filter((r) => r.id !== req.id);
+      if (!player || player.isBankrupt) {
+        return fail('Player is no longer active.');
+      }
+      player.cash += req.amount;
+      const isGo = req.kind === 'pass_go' || req.kind === 'land_go';
+      const next = pushUndoAndLedger(state, core, {
+        category: isGo ? 'go' : 'bank_payout',
+        summary: isGo
+          ? `${player.name} collected ${formatCurrency(req.amount)} for ${req.reason} (Banker approved)`
+          : `Bank paid ${player.name} ${formatCurrency(req.amount)} (${req.reason} — Banker approved)`,
+        amount: req.amount,
+        fromLabel: 'Bank',
+        toLabel: player.name,
+      });
+      return { ok: true, state: next };
+    }
+
+    case 'DISMISS_BANK_PAYOUT': {
+      const core = cloneSnapshot(state);
+      core.payoutRequests = core.payoutRequests.filter((r) => r.id !== action.requestId);
+      return {
+        ok: true,
+        state: {
+          ...state,
+          ...core,
+          updatedAt: Date.now(),
+          version: state.version + 1,
+        },
+        notice: 'Request dismissed.',
+      };
     }
 
     case 'BANK_PAY_PLAYER': {
@@ -1094,6 +1212,9 @@ export function applyGameAction(state: GameState, action: GameAction): EngineRes
       if (core.activeAuction?.propertyId === def.id) {
         core.activeAuction = null;
       }
+      core.propertyPurchaseRequests = core.propertyPurchaseRequests.filter(
+        (r) => r.propertyId !== def.id,
+      );
 
       const isAuction = Boolean(action.isAuction);
       const summary = isAuction
@@ -1111,6 +1232,114 @@ export function applyGameAction(state: GameState, action: GameAction): EngineRes
         propertyIds: [def.id],
       });
       return { ok: true, state: next };
+    }
+
+    case 'REQUEST_PROPERTY_PURCHASE': {
+      const def = PROPERTY_BY_ID[action.propertyId];
+      const ps = state.properties[action.propertyId];
+      const player = state.players.find((p) => p.id === action.playerId);
+      if (!def || !ps) return fail('Property not found.');
+      if (!player || player.isBankrupt) return fail('Invalid or bankrupt player.');
+      if (ps.ownerId !== null) {
+        const currentOwner = state.players.find((p) => p.id === ps.ownerId)?.name ?? 'another player';
+        return fail(`${def.name} is already owned by ${currentOwner}.`);
+      }
+      if (player.cash < def.price) {
+        return fail(
+          `${player.name} needs ${formatCurrency(def.price)} to buy ${def.name} but only has ${formatCurrency(player.cash)}.`,
+          def.price - player.cash,
+        );
+      }
+      const alreadyPending = (state.propertyPurchaseRequests ?? []).some(
+        (r) => r.playerId === player.id && r.propertyId === def.id,
+      );
+      if (alreadyPending) {
+        return {
+          ok: true,
+          state,
+          notice: `Purchase request for ${def.name} is already waiting for Banker verification.`,
+        };
+      }
+      const core = cloneSnapshot(state);
+      core.propertyPurchaseRequests.push({
+        id: generateId('ppr'),
+        createdAt: Date.now(),
+        playerId: player.id,
+        propertyId: def.id,
+        price: def.price,
+      });
+      return {
+        ok: true,
+        state: {
+          ...state,
+          ...core,
+          updatedAt: Date.now(),
+          version: state.version + 1,
+        },
+        notice: `Requested to buy ${def.name} (${formatCurrency(def.price)}) — waiting for Banker verification!`,
+      };
+    }
+
+    case 'APPROVE_PROPERTY_PURCHASE': {
+      const req = (state.propertyPurchaseRequests ?? []).find((r) => r.id === action.requestId);
+      if (!req) return fail('Property purchase request no longer pending.');
+      const def = PROPERTY_BY_ID[req.propertyId];
+      const core = cloneSnapshot(state);
+      const ps = core.properties[req.propertyId];
+      const player = core.players.find((p) => p.id === req.playerId);
+      if (!def || !ps || !player || player.isBankrupt) {
+        return fail('Invalid property or player.');
+      }
+      if (ps.ownerId !== null) {
+        core.propertyPurchaseRequests = core.propertyPurchaseRequests.filter(
+          (r) => r.propertyId !== req.propertyId,
+        );
+        return fail(`${def.name} is already owned.`);
+      }
+      if (player.cash < req.price) {
+        return fail(
+          `${player.name} only has ${formatCurrency(player.cash)} (${formatCurrency(req.price)} required).`,
+          req.price - player.cash,
+        );
+      }
+
+      player.cash -= req.price;
+      ps.ownerId = player.id;
+      ps.mortgaged = false;
+      ps.buildings = 0;
+      core.propertyPurchaseRequests = core.propertyPurchaseRequests.filter(
+        (r) => r.propertyId !== req.propertyId,
+      );
+      if (core.activeAuction?.propertyId === def.id) {
+        core.activeAuction = null;
+      }
+
+      const next = pushUndoAndLedger(state, core, {
+        category: 'property_buy',
+        summary: `${player.name} purchased ${def.name} for ${formatCurrency(req.price)} (Banker verified)`,
+        amount: req.price,
+        fromLabel: player.name,
+        toLabel: 'Bank',
+        propertyIds: [def.id],
+      });
+      return { ok: true, state: next };
+    }
+
+    case 'DISMISS_PROPERTY_PURCHASE': {
+      const core = cloneSnapshot(state);
+      core.propertyPurchaseRequests = core.propertyPurchaseRequests.filter(
+        (r) => r.id !== action.requestId,
+      );
+      return {
+        ok: true,
+        state: {
+          ...state,
+          ...core,
+          updatedAt: Date.now(),
+          version: state.version + 1,
+        },
+        notice: 'Property purchase request dismissed.',
+      };
     }
 
     case 'BANK_REASSIGN_PROPERTY': {
@@ -2007,6 +2236,10 @@ function cleanupPlayerPendingItems(core: GameSnapshotCore, playerId: string): vo
     (r) => r.landlordId !== playerId && r.tenantId !== playerId,
   );
   core.freeParkingRequests = core.freeParkingRequests.filter((r) => r.playerId !== playerId);
+  core.payoutRequests = core.payoutRequests.filter((r) => r.playerId !== playerId);
+  core.propertyPurchaseRequests = core.propertyPurchaseRequests.filter(
+    (r) => r.playerId !== playerId,
+  );
   if (core.activeAuction?.highBidderId === playerId) {
     core.activeAuction.highBidderId = null;
     core.activeAuction.highBid = 0;

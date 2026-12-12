@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  DEFAULT_HOUSE_RULES,
   applyGameAction,
   createInitialGameState,
   generateId,
@@ -42,7 +43,15 @@ function loadSavedHostState(roomCode: string): GameState | null {
     const raw = localStorage.getItem(`${HOST_STATE_PREFIX}${roomCode.toUpperCase()}`);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameState;
-    if (parsed && parsed.roomCode) return parsed;
+    if (parsed && parsed.roomCode) {
+      return {
+        ...parsed,
+        rules: { ...DEFAULT_HOUSE_RULES, ...parsed.rules },
+        freeParkingRequests: parsed.freeParkingRequests ?? [],
+        payoutRequests: parsed.payoutRequests ?? [],
+        propertyPurchaseRequests: parsed.propertyPurchaseRequests ?? [],
+      };
+    }
     return null;
   } catch {
     return null;
@@ -201,12 +210,35 @@ export function useMonopolySession() {
           if (processedActionIds.current.has(req.actionId)) return;
           processedActionIds.current.add(req.actionId);
 
+          // Authoritative guard: remote Player phones can NEVER directly self-credit Pass GO, Bank payouts, or buy unowned properties without Banker verification
+          let safeAction: GameAction = req.action;
+          if (safeAction.type === 'PASS_GO') {
+            safeAction = {
+              type: 'REQUEST_PASS_GO',
+              playerId: safeAction.playerId,
+              landedExact: safeAction.landedExact,
+            };
+          } else if (safeAction.type === 'BANK_PAY_PLAYER') {
+            safeAction = {
+              type: 'REQUEST_BANK_PAYOUT',
+              playerId: safeAction.playerId,
+              amount: safeAction.amount,
+              reason: safeAction.reason,
+            };
+          } else if (safeAction.type === 'ISSUE_OR_BUY_PROPERTY') {
+            safeAction = {
+              type: 'REQUEST_PROPERTY_PURCHASE',
+              playerId: safeAction.playerId,
+              propertyId: safeAction.propertyId,
+            };
+          }
+
           // If a new player joins from their phone via ADD_PLAYER, also auto-return their new playerId
           const prevPlayersCount = stateRef.current?.players.length ?? 0;
-          const result = executeHostAction(req.action, true);
+          const result = executeHostAction(safeAction, true);
           let notice = result.notice;
 
-          if (result.ok && req.action.type === 'ADD_PLAYER' && result.state) {
+          if (result.ok && safeAction.type === 'ADD_PLAYER' && result.state) {
             const added = result.state.players[prevPlayersCount];
             if (added) {
               notice = `JOINED_PLAYER_ID:${added.id}`;
