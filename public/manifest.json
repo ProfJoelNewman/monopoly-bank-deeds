@@ -1,0 +1,19 @@
+{
+  "name": "Monopoly Bank & Deeds",
+  "short_name": "Monopoly Bank",
+  "description": "Real-time multi-device digital banking, property deeds, Free Parking vault, and transaction infrastructure for Monopoly.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0D1311",
+  "theme_color": "#0D1311",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
