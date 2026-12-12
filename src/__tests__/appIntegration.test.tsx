@@ -214,3 +214,33 @@ describe('UI Integration Pass 2: Building Houses, Taxes -> Free Parking, Street 
     expect(screen.getAllByText(/Trade completed/i).length).toBeGreaterThan(0);
   });
 });
+
+describe('UI Integration Pass 3: Player App Who Owns What, Houses/Hotels & Cash Balances View', () => {
+  it('shows every player cash balance, owned properties, monopolies, and exact house/hotel counts on the Player App', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Launch Interactive Demo/i }));
+
+    // Dad builds 1 House on Oriental Ave first so we can verify live building display from Mom's phone
+    fireEvent.click(screen.getAllByRole('button', { name: /Dad \(Banker\)/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Manage Properties/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /\+ House \(\$50\)/i })[0]);
+
+    // Now switch to Mom's Player Wallet
+    fireEvent.click(screen.getAllByRole('button', { name: /Mom/i })[0]);
+    expect(screen.getByText(/Players' Cash & Properties/i)).toBeInTheDocument();
+
+    // Open Who Owns What & Cash (TableEmpiresView)
+    fireEvent.click(screen.getByRole('button', { name: /Who Owns What & Cash/i }));
+    expect(screen.getByText(/Players, Cash & Property Empires/i)).toBeInTheDocument();
+
+    // Verify Dad's cash ($1,130), Full Monopoly badge, Oriental Avenue, and "1 House" badge are visible to Mom
+    expect(screen.getAllByText('$1,130').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/★ FULL MONOPOLY/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1 House/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Boardwalk/i)).toBeInTheDocument();
+
+    // Toggle to By Color Group (28) view and verify all board spaces & owners display cleanly
+    fireEvent.click(screen.getByRole('button', { name: /By Color Group \(28\)/i }));
+    expect(screen.getByText(/Mediterranean Avenue/i)).toBeInTheDocument();
+  });
+});

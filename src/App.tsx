@@ -57,6 +57,7 @@ export const App: React.FC = () => {
 
       {mode === 'player' && (
         <PlayerPhoneView
+          key={claimedPlayerId ?? 'lobby'}
           roomCode={roomCode}
           gameState={gameState}
           activePlayerId={claimedPlayerId}

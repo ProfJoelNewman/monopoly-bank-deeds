@@ -287,6 +287,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
             </div>
           </div>
           <PlayerPhoneView
+            key={bankerViewSeatId}
             roomCode={gameState.roomCode}
             gameState={gameState}
             activePlayerId={bankerViewSeatId}
@@ -951,16 +952,23 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                             <div className="flex flex-wrap gap-1.5">
                               {deeds.map((ps) => {
                                 const d = PROPERTY_BY_ID[ps.propertyId];
+                                const bTag =
+                                  ps.buildings === 5
+                                    ? ' 🏨'
+                                    : ps.buildings >= 1
+                                      ? ` 🏠×${ps.buildings}`
+                                      : '';
                                 return (
                                   <span
                                     key={ps.propertyId}
-                                    title={`${d?.name}${ps.mortgaged ? ' (Mortgaged)' : ''}`}
+                                    title={`${d?.name}${bTag}${ps.mortgaged ? ' (Mortgaged)' : ''}`}
                                     style={{ backgroundColor: d?.colorHex }}
                                     className={`px-2 py-0.5 rounded-md text-xs font-extrabold border border-black/30 shadow-xs ${
                                       d?.textOnColor === '#0D1311' ? 'text-[#0B1712]' : 'text-white'
                                     } ${ps.mortgaged ? 'opacity-45 line-through' : ''}`}
                                   >
                                     {d?.shortName}
+                                    {bTag}
                                   </span>
                                 );
                               })}

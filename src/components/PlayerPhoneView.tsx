@@ -5,7 +5,6 @@ import {
   Banknote,
   Building2,
   CarFront,
-  Coins,
   Eye,
   EyeOff,
   Gavel,
@@ -18,6 +17,7 @@ import {
   Send,
   Skull,
   Sparkles,
+  Users,
   Wifi,
 } from 'lucide-react';
 import {
@@ -50,6 +50,7 @@ import type {
 import { DeedCard } from './DeedCard';
 import { LedgerFeed } from './LedgerFeed';
 import { QrShareModal } from './QrShareModal';
+import { TableEmpiresView } from './TableEmpiresView';
 import { IncomingTradeBanner, TradeBuilderModal } from './TradeBuilderModal';
 
 interface PlayerPhoneViewProps {
@@ -94,6 +95,7 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
   const [newPlayerToken, setNewPlayerToken] = useState<PlayerTokenId>('top_hat');
   const [peekHidden, setPeekHidden] = useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('wallet');
+  const [focusedEmpirePlayerId, setFocusedEmpirePlayerId] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<ActionPanel>('pay_rent');
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -479,6 +481,63 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
           )}
         </div>
 
+        {/* Live Players' Cash & Properties Strip (Tap any player to inspect their deeds & houses/hotels) */}
+        {gameState.players.length > 1 && (
+          <div className="rounded-2xl bg-[#12261E] border-2 border-white/15 p-3 space-y-2">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#FFD15C] flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5" />
+                Players&apos; Cash &amp; Properties
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusedEmpirePlayerId(null);
+                  setBottomTab('board');
+                }}
+                className="text-xs font-extrabold text-emerald-300 hover:underline"
+              >
+                Full Table View →
+              </button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-0.5">
+              {gameState.players.map((p) => {
+                const tok = PLAYER_TOKENS.find((t) => t.id === p.token);
+                const pDeeds = getPlayerProperties(gameState, p.id);
+                const { houses, hotels } = getPlayerBuildingCounts(gameState, p.id);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setFocusedEmpirePlayerId(p.id);
+                      setBottomTab('board');
+                    }}
+                    className={`shrink-0 rounded-xl px-3 py-2 border text-left transition ${
+                      p.isBankrupt
+                        ? 'bg-[#0B1712]/50 border-rose-500/30 opacity-60'
+                        : 'bg-[#0B1712] border-white/15 hover:border-[#FFD15C]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-white">
+                      <span>{tok?.emoji}</span>
+                      <span>{p.name}</span>
+                    </div>
+                    <div className="font-currency text-sm font-extrabold text-[#4ADE80] mt-0.5">
+                      {p.isBankrupt ? 'Bankrupt' : formatCurrency(p.cash)}
+                    </div>
+                    <div className="text-[11px] text-[#D7EBE2] font-semibold">
+                      {pDeeds.length} deeds
+                      {houses > 0 ? ` • 🏠${houses}` : ''}
+                      {hotels > 0 ? ` • 🏨${hotels}` : ''}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Live Status Banner for Requests Waiting on Banker Verification */}
         {(myPendingPurchases.length > 0 ||
           myPendingPayouts.length > 0 ||
@@ -789,18 +848,35 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
               />
             </div>
 
-            {/* Quick shortcut bar to Manage My Properties (Build Houses / Mortgage) */}
-            <button
-              type="button"
-              onClick={() => setBottomTab('deeds')}
-              className="w-full py-3 px-4 rounded-2xl bg-[#162C23] border-2 border-emerald-400/50 hover:border-emerald-300 flex items-center justify-between text-sm font-extrabold text-white shadow transition"
-            >
-              <span className="flex items-center gap-2.5">
-                <Building2 className="w-5 h-5 text-emerald-400" />
-                <span>Manage Properties (Build Houses / Mortgage)</span>
-              </span>
-              <span className="font-currency text-emerald-300">{myDeeds.length} Deeds →</span>
-            </button>
+            {/* Quick shortcut bars to Manage My Properties & View All Players' Empires */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setBottomTab('deeds')}
+                className="w-full py-3 px-4 rounded-2xl bg-[#162C23] border-2 border-emerald-400/50 hover:border-emerald-300 flex items-center justify-between text-sm font-extrabold text-white shadow transition"
+              >
+                <span className="flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <span>Manage Properties</span>
+                </span>
+                <span className="font-currency text-emerald-300">{myDeeds.length} →</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusedEmpirePlayerId(null);
+                  setBottomTab('board');
+                }}
+                className="w-full py-3 px-4 rounded-2xl bg-[#162C23] border-2 border-[#FFD15C]/55 hover:border-[#FFD15C] flex items-center justify-between text-sm font-extrabold text-white shadow transition"
+              >
+                <span className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-[#FFD15C] shrink-0" />
+                  <span>Who Owns What &amp; Cash</span>
+                </span>
+                <span className="text-[#FFD15C]">View →</span>
+              </button>
+            </div>
 
             {/* PANEL A2: REQUEST TO PURCHASE UNOWNED PROPERTY (BANKER VERIFIED) */}
             {activePanel === 'buy_property' && (
@@ -1757,66 +1833,22 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
         )}
 
         {/* =================================================================== */}
-        {/* TAB 3: BOARD DIRECTORY (ALL PLAYERS & ALL 28 PROPERTIES)            */}
+        {/* TAB 3: PLAYERS, CASH, OWNED PROPERTIES & HOUSES/HOTELS              */}
         {/* =================================================================== */}
         {bottomTab === 'board' && (
-          <div className="space-y-5">
-            {/* Players Standings */}
-            <div className="vault-card rounded-3xl p-5 space-y-3">
-              <div className="text-sm font-extrabold uppercase tracking-wider text-[#FFD15C]">
-                Table Balances &amp; Net Worth
-              </div>
-              {gameState.players.map((p) => {
-                const tok = PLAYER_TOKENS.find((t) => t.id === p.token);
-                const pDeeds = getPlayerProperties(gameState, p.id);
-                return (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between py-2.5 border-b border-white/10 last:border-0 text-sm"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{tok?.emoji}</span>
-                      <div>
-                        <div className="font-extrabold text-base text-white">
-                          {p.name} {p.id === player.id ? '(You)' : ''}
-                        </div>
-                        <div className="text-xs sm:text-sm text-[#D7EBE2]">
-                          {p.isBankrupt
-                            ? 'Bankrupt'
-                            : `${pDeeds.length} deeds • Worth ${formatCurrency(calculatePlayerNetWorth(gameState, p.id))}`}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="font-currency font-extrabold text-lg text-[#4ADE80]">
-                      {formatCurrency(p.cash)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* All 28 Properties by Group */}
-            {GROUP_ORDER.map((group) => (
-              <div key={group} className="space-y-2.5">
-                <div className="text-sm font-extrabold uppercase tracking-wider text-[#FFD15C] px-1">
-                  {GROUP_META[group].label}
-                </div>
-                <div className="space-y-3">
-                  {PROPERTIES_BY_GROUP[group].map((d) => (
-                    <DeedCard
-                      key={d.id}
-                      propertyId={d.id}
-                      gameState={gameState}
-                      viewerPlayerId={player.id}
-                      allowRequestPurchase={!player.isBankrupt}
-                      compact
-                      onDispatch={(act) => void onDispatch(act)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <TableEmpiresView
+            key={focusedEmpirePlayerId ?? 'all'}
+            gameState={gameState}
+            viewerPlayerId={player.id}
+            focusedPlayerId={focusedEmpirePlayerId}
+            onQuickPayRent={(propId) => {
+              setSelectedLandlordId('all');
+              setSelectedRentPropId(propId);
+              setActivePanel('pay_rent');
+              setBottomTab('wallet');
+            }}
+            onDispatch={(act) => void onDispatch(act)}
+          />
         )}
 
         {/* =================================================================== */}
@@ -1843,9 +1875,12 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
             />
             <NavBtn
               active={bottomTab === 'board'}
-              onClick={() => setBottomTab('board')}
-              icon={<Coins className="w-6 h-6" />}
-              label="Board"
+              onClick={() => {
+                setFocusedEmpirePlayerId(null);
+                setBottomTab('board');
+              }}
+              icon={<Users className="w-6 h-6" />}
+              label="Players"
             />
             <NavBtn
               active={bottomTab === 'ledger'}
@@ -1862,14 +1897,21 @@ export const PlayerPhoneView: React.FC<PlayerPhoneViewProps> = ({
               <button
                 key={tb}
                 type="button"
-                onClick={() => setBottomTab(tb)}
+                onClick={() => {
+                  if (tb === 'board') setFocusedEmpirePlayerId(null);
+                  setBottomTab(tb);
+                }}
                 className={`py-2.5 rounded-xl text-sm font-extrabold capitalize transition ${
                   bottomTab === tb
                     ? 'bg-[#FFD15C] text-[#0B1712] shadow'
                     : 'text-[#D7EBE2] hover:text-white'
                 }`}
               >
-                {tb === 'deeds' ? `Deeds (${myDeeds.length})` : tb}
+                {tb === 'deeds'
+                  ? `Deeds (${myDeeds.length})`
+                  : tb === 'board'
+                    ? 'Players'
+                    : tb}
               </button>
             ))}
           </div>
