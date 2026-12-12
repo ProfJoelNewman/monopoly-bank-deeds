@@ -244,3 +244,61 @@ describe('UI Integration Pass 3: Player App Who Owns What, Houses/Hotels & Cash 
     expect(screen.getByText(/Mediterranean Avenue/i)).toBeInTheDocument();
   });
 });
+
+describe('UI Integration Pass 4: Are You Sure Mortgage & Building Sale Loss / Buyback Confirmation Popup', () => {
+  it('shows exact loss incurred and buyback cost before mortgaging a deed or selling buildings, respecting Cancel and Confirm', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Launch Interactive Demo/i }));
+
+    // 1. Switch to Mom's Player Wallet (owns Reading Railroad: price $200, mortgage $100, loss -$10, buyback $110)
+    fireEvent.click(screen.getAllByRole('button', { name: /Mom/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Manage Properties/i }));
+
+    const mortgageBtns = screen.getAllByRole('button', { name: /Mortgage Deed \(\+\$100\)/i });
+    fireEvent.click(mortgageBtns[0]);
+
+    // Verify "Are you sure" popup displays exact cash received (+$100), loss incurred (-$10), and cost to get back ($110)
+    let confirmDialog = screen.getByRole('dialog', { name: /Are you sure confirmation/i });
+    expect(
+      within(confirmDialog).getByText(/Are you sure you want to mortgage Reading Railroad\?/i),
+    ).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('+$100')).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('-$10')).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('$110')).toBeInTheDocument();
+
+    // Clicking Cancel leaves property unmortgaged
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: /Cancel — Keep It/i }));
+    expect(screen.queryByRole('dialog', { name: /Are you sure confirmation/i })).toBeNull();
+
+    // Open again and Confirm mortgage
+    fireEvent.click(screen.getAllByRole('button', { name: /Mortgage Deed \(\+\$100\)/i })[0]);
+    confirmDialog = screen.getByRole('dialog', { name: /Are you sure confirmation/i });
+    fireEvent.click(
+      within(confirmDialog).getByRole('button', { name: /Yes, Mortgage for \+\$100/i }),
+    );
+    expect(screen.getByRole('button', { name: /Unmortgage \(\$110 incl\. 10%\)/i })).toBeInTheDocument();
+
+    // 2. Switch to Dad's Wallet -> build 1 House on Oriental Ave ($50), then test selling building & combined sell+mortgage math
+    fireEvent.click(screen.getAllByRole('button', { name: /Dad \(Banker\)/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Manage Properties/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /\+ House \(\$50\)/i })[0]);
+
+    // Click "- Sell (+$25)" -> shows -$25 loss and $50 cost to get back
+    fireEvent.click(screen.getAllByRole('button', { name: /- Sell \(\+\$25\)/i })[0]);
+    confirmDialog = screen.getByRole('dialog', { name: /Are you sure confirmation/i });
+    expect(within(confirmDialog).getByText('-$25')).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('$50')).toBeInTheDocument();
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: /Cancel — Keep It/i }));
+
+    // Click "Mortgage Deed (+$50)" while 1 House still stands on Light Blue -> shows combined +$75 cash, -$30 loss, $105 total buyback!
+    fireEvent.click(screen.getAllByRole('button', { name: /Mortgage Deed \(\+\$50\)/i })[0]);
+    confirmDialog = screen.getByRole('dialog', { name: /Are you sure confirmation/i });
+    expect(within(confirmDialog).getByText('+$75')).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('-$30')).toBeInTheDocument();
+    expect(within(confirmDialog).getByText('$105')).toBeInTheDocument();
+    fireEvent.click(
+      within(confirmDialog).getByRole('button', { name: /Yes, Sell & Mortgage \(\+\$75\)/i }),
+    );
+    expect(screen.getByRole('button', { name: /Unmortgage \(\$55 incl\. 10%\)/i })).toBeInTheDocument();
+  });
+});

@@ -423,6 +423,11 @@ export type GameAction =
       propertyId: string;
     }
   | {
+      type: 'LIQUIDATE_GROUP_AND_MORTGAGE';
+      playerId: string;
+      propertyId: string;
+    }
+  | {
       type: 'UNMORTGAGE_PROPERTY';
       playerId: string;
       propertyId: string;

@@ -1736,6 +1736,55 @@ export function applyGameAction(state: GameState, action: GameAction): EngineRes
       return { ok: true, state: next };
     }
 
+    case 'LIQUIDATE_GROUP_AND_MORTGAGE': {
+      const def = PROPERTY_BY_ID[action.propertyId];
+      const core = cloneSnapshot(state);
+      const ps = core.properties[action.propertyId];
+      const player = core.players.find((p) => p.id === action.playerId);
+      if (!def || !ps || !player || player.isBankrupt) {
+        return fail('Invalid property or player.');
+      }
+      if (ps.ownerId !== player.id) return fail('You do not own this property.');
+      if (ps.mortgaged) return fail('Property is already mortgaged.');
+
+      let buildingRefund = 0;
+      let soldLevels = 0;
+      if (def.kind === 'street') {
+        for (const gDef of PROPERTIES_BY_GROUP[def.group]) {
+          const gps = core.properties[gDef.id];
+          if (gps && gps.ownerId === player.id && gps.buildings > 0) {
+            soldLevels += gps.buildings;
+            buildingRefund += gps.buildings * Math.floor(gDef.houseCost / 2);
+            if (core.rules.enforceBuildingSupply) {
+              if (gps.buildings === 5) {
+                core.bankHotels = Math.min(MAX_BANK_HOTELS, core.bankHotels + 1);
+              } else {
+                core.bankHouses = Math.min(MAX_BANK_HOUSES, core.bankHouses + gps.buildings);
+              }
+            }
+            gps.buildings = 0;
+          }
+        }
+      }
+
+      ps.mortgaged = true;
+      const totalPayout = buildingRefund + def.mortgageValue;
+      player.cash += totalPayout;
+
+      const next = pushUndoAndLedger(state, core, {
+        category: 'mortgage',
+        summary:
+          soldLevels > 0
+            ? `${player.name} sold ${soldLevels} ${def.groupLabel} building(s) (+${formatCurrency(buildingRefund)}) and mortgaged ${def.name} (+${formatCurrency(def.mortgageValue)}) for ${formatCurrency(totalPayout)} total`
+            : `${player.name} mortgaged ${def.name} for ${formatCurrency(def.mortgageValue)}`,
+        amount: totalPayout,
+        fromLabel: 'Bank',
+        toLabel: player.name,
+        propertyIds: [def.id],
+      });
+      return { ok: true, state: next };
+    }
+
     case 'UNMORTGAGE_PROPERTY': {
       const check = canUnmortgageProperty(state, action.playerId, action.propertyId);
       if (!check.allowed) {

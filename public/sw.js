@@ -1,4 +1,4 @@
-const CACHE_NAME = 'monopoly-bank-deeds-v4';
+const CACHE_NAME = 'monopoly-bank-deeds-v5';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
