@@ -58,82 +58,86 @@ export const DeedCard: React.FC<DeedCardProps> = ({
 
   return (
     <div
-      className={`rounded-xl border transition overflow-hidden ${
+      className={`rounded-2xl border-2 transition-all overflow-hidden shadow-xl ${
         ps.mortgaged
-          ? 'bg-[#141D1A]/75 border-rose-500/40'
-          : 'bg-[#141D1A] border-white/10 hover:border-[#D4AF37]/40'
+          ? 'bg-[#F5E8E8] text-[#111827] border-rose-500 shadow-rose-950/40'
+          : 'bg-[#FCF9F0] text-[#0F172A] border-[#1E293B] hover:border-[#FFD15C] hover:shadow-2xl'
       }`}
     >
-      {/* Deed Color Band Header */}
+      {/* Authentic Monopoly Color Header Band */}
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
         style={{ backgroundColor: def.colorHex, color: def.textOnColor }}
-        className="w-full px-3.5 py-2.5 flex items-center justify-between text-left"
+        className="w-full px-4 py-3 flex items-center justify-between text-left border-b-2 border-black/25"
       >
         <div className="min-w-0 pr-2">
-          <div className="text-[10px] uppercase tracking-wider font-bold opacity-80">
-            {def.groupLabel} {hasMonopoly && !ps.mortgaged ? '• FULL SET' : ''}
+          <div className="text-xs uppercase tracking-widest font-extrabold opacity-90">
+            TITLE DEED • {def.groupLabel} {hasMonopoly && !ps.mortgaged ? '★ FULL SET' : ''}
           </div>
-          <div className="font-bold text-sm truncate">{def.name}</div>
+          <div className="font-extrabold text-base sm:text-lg leading-tight truncate mt-0.5">
+            {def.name}
+          </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {/* Building Pips */}
           {ps.buildings === 5 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950/85 text-[#F3D678] border border-[#D4AF37] text-[11px] font-bold">
-              <Building2 className="w-3 h-3" /> HOTEL
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-700 text-white border-2 border-white text-xs font-extrabold shadow">
+              <Building2 className="w-3.5 h-3.5" /> HOTEL
             </span>
           )}
           {ps.buildings >= 1 && ps.buildings <= 4 && (
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-950/85 text-emerald-300 border border-emerald-400/50 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-emerald-800 text-white border-2 border-white text-xs font-extrabold shadow">
               {Array.from({ length: ps.buildings }).map((_, idx) => (
-                <Home key={idx} className="w-3 h-3 fill-emerald-400 text-emerald-950" />
+                <Home key={idx} className="w-3.5 h-3.5 fill-emerald-300 text-emerald-950" />
               ))}
-              <span className="ml-0.5 font-currency">{ps.buildings}H</span>
+              <span className="ml-1 font-currency">{ps.buildings}H</span>
             </span>
           )}
           {ps.mortgaged && (
-            <span className="px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-400/60 text-[10px] font-extrabold tracking-wider">
+            <span className="px-2.5 py-1 rounded-full bg-rose-700 text-white border-2 border-white text-xs font-extrabold tracking-wider shadow">
               MORTGAGED
             </span>
           )}
-          {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
         </div>
       </button>
 
-      {/* Summary Bar Always Visible */}
-      <div className="px-3.5 py-2 bg-[#0D1311]/60 border-b border-white/5 flex items-center justify-between text-xs">
-        <div className="text-[#98ABA4]">
+      {/* Crisp Summary Strip Always Visible */}
+      <div className="px-4 py-2.5 bg-[#F2EDE0] border-b border-black/15 flex items-center justify-between text-sm">
+        <div className="text-[#334155] font-medium">
           {owner ? (
             <span>
-              Owner: <strong className="text-[#F5F7F6]">{owner.name}</strong>
+              Owner: <strong className="text-[#0F172A] font-extrabold">{owner.name}</strong>
             </span>
           ) : (
             <span>
-              List Price:{' '}
-              <strong className="font-currency text-[#D4AF37]">{formatCurrency(def.price)}</strong>
+              Price:{' '}
+              <strong className="font-currency text-[#0F172A] font-extrabold">
+                {formatCurrency(def.price)}
+              </strong>
             </span>
           )}
         </div>
-        <div className="font-currency font-semibold">
+        <div className="font-currency font-extrabold text-sm sm:text-base">
           {ps.mortgaged ? (
-            <span className="text-rose-400">Rent $0 (Mortgaged)</span>
+            <span className="text-rose-700">Rent $0 (Mortgaged)</span>
           ) : def.kind === 'utility' ? (
-            <span className="text-[#D4AF37]">
+            <span className="text-indigo-800">
               {hasMonopoly ? '10× Dice' : ps.ownerId ? '4× Dice' : '4× / 10× Dice'}
             </span>
           ) : (
-            <span className="text-emerald-400">
+            <span className="text-emerald-800">
               Rent: {formatCurrency(ps.ownerId ? currentRent.amount : def.rents[0])}
             </span>
           )}
         </div>
       </div>
 
-      {/* Expanded Official Rent Schedule & Controls */}
+      {/* Expanded Classic Ivory Title Deed Body */}
       {expanded && (
-        <div className="p-3.5 space-y-3 text-xs">
+        <div className="p-4 space-y-3.5 text-sm">
           {def.kind === 'street' && (
             <div className="space-y-1 font-currency">
               <RentRow
@@ -164,40 +168,44 @@ export const DeedCard: React.FC<DeedCardProps> = ({
           )}
 
           {def.kind === 'utility' && (
-            <div className="space-y-1 text-[#C9D6D1]">
+            <div className="space-y-1.5 text-[#1E293B] font-medium">
               <div className="flex justify-between py-0.5">
                 <span>1 Utility Owned</span>
-                <span className="font-currency font-semibold text-[#D4AF37]">4 × Dice Roll</span>
+                <span className="font-currency font-extrabold text-[#0F172A]">4 × Dice Roll</span>
               </div>
               <div className="flex justify-between py-0.5">
                 <span>Both Utilities Owned</span>
-                <span className="font-currency font-semibold text-[#D4AF37]">10 × Dice Roll</span>
+                <span className="font-currency font-extrabold text-[#0F172A]">10 × Dice Roll</span>
               </div>
             </div>
           )}
 
-          <div className="pt-2 border-t border-white/10 grid grid-cols-3 gap-2 text-[11px] text-[#98ABA4]">
+          <div className="pt-2.5 border-t border-black/15 grid grid-cols-3 gap-2 text-xs sm:text-sm text-[#475569]">
             <div>
-              <span className="block">Price</span>
-              <strong className="font-currency text-[#F5F7F6]">{formatCurrency(def.price)}</strong>
+              <span className="block font-semibold">List Price</span>
+              <strong className="font-currency text-[#0F172A] font-extrabold">
+                {formatCurrency(def.price)}
+              </strong>
             </div>
             <div>
-              <span className="block">Mortgage</span>
-              <strong className="font-currency text-[#F5F7F6]">
+              <span className="block font-semibold">Mortgage</span>
+              <strong className="font-currency text-[#0F172A] font-extrabold">
                 {formatCurrency(def.mortgageValue)}
               </strong>
             </div>
             <div>
-              <span className="block">{def.houseCost > 0 ? 'Build Cost' : 'Unmortgage'}</span>
-              <strong className="font-currency text-[#F5F7F6]">
+              <span className="block font-semibold">
+                {def.houseCost > 0 ? 'Build Cost' : 'Unmortgage'}
+              </span>
+              <strong className="font-currency text-[#0F172A] font-extrabold">
                 {formatCurrency(def.houseCost > 0 ? def.houseCost : def.unmortgageCost)}
               </strong>
             </div>
           </div>
 
-          {/* Direct Property Management Buttons (Build / Sell / Mortgage / Unmortgage) */}
+          {/* Direct Property Management Buttons (High-Contrast Tactile Buttons) */}
           {allowManage && onDispatch && ps.ownerId === activeActorId && (
-            <div className="pt-2 border-t border-white/10 space-y-2">
+            <div className="pt-2.5 border-t border-black/15 space-y-2">
               {def.kind === 'street' && (
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -211,7 +219,7 @@ export const DeedCard: React.FC<DeedCardProps> = ({
                         propertyId: def.id,
                       })
                     }
-                    className="py-2 px-2.5 rounded-lg font-semibold text-xs border transition disabled:opacity-40 disabled:cursor-not-allowed bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
+                    className="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-sm disabled:opacity-35 disabled:cursor-not-allowed bg-emerald-700 text-white hover:bg-emerald-600"
                   >
                     {ps.buildings === 4
                       ? `+ Hotel (${formatCurrency(def.houseCost)})`
@@ -229,7 +237,7 @@ export const DeedCard: React.FC<DeedCardProps> = ({
                           liquidateFullHotel: true,
                         })
                       }
-                      className="py-2 px-2.5 rounded-lg font-semibold text-xs border bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition"
+                      className="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-600 text-white hover:bg-amber-500 transition shadow-sm"
                     >
                       Liquidate Hotel (+{formatCurrency(Math.floor(def.houseCost / 2) * 5)})
                     </button>
@@ -245,7 +253,7 @@ export const DeedCard: React.FC<DeedCardProps> = ({
                           propertyId: def.id,
                         })
                       }
-                      className="py-2 px-2.5 rounded-lg font-semibold text-xs border transition disabled:opacity-40 disabled:cursor-not-allowed bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25"
+                      className="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-sm disabled:opacity-35 disabled:cursor-not-allowed bg-amber-600 text-white hover:bg-amber-500"
                     >
                       - Sell (+{formatCurrency(Math.floor(def.houseCost / 2))})
                     </button>
@@ -265,9 +273,9 @@ export const DeedCard: React.FC<DeedCardProps> = ({
                       propertyId: def.id,
                     })
                   }
-                  className="w-full py-2 px-3 rounded-lg font-semibold text-xs border transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-rose-500/10 border-rose-500/30 text-rose-300 hover:bg-rose-500/20"
+                  className="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed bg-slate-800 text-white hover:bg-rose-700"
                 >
-                  <Lock className="w-3.5 h-3.5" />
+                  <Lock className="w-4 h-4" />
                   Mortgage Deed (+{formatCurrency(def.mortgageValue)})
                 </button>
               ) : (
@@ -282,15 +290,15 @@ export const DeedCard: React.FC<DeedCardProps> = ({
                       propertyId: def.id,
                     })
                   }
-                  className="w-full py-2 px-3 rounded-lg font-semibold text-xs border transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed bg-[#D4AF37]/15 border-[#D4AF37]/40 text-[#F3D678] hover:bg-[#D4AF37]/25"
+                  className="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed bg-amber-500 text-[#0F172A] hover:bg-amber-400 border-2 border-amber-700"
                 >
-                  <Unlock className="w-3.5 h-3.5" />
+                  <Unlock className="w-4 h-4" />
                   Unmortgage ({formatCurrency(def.unmortgageCost)} incl. 10%)
                 </button>
               )}
 
-              {(!buildCheck.allowed && buildCheck.reason && def.kind === 'street' && ps.buildings < 5) && (
-                <p className="text-[11px] text-[#98ABA4] italic">{buildCheck.reason}</p>
+              {!buildCheck.allowed && buildCheck.reason && def.kind === 'street' && ps.buildings < 5 && (
+                <p className="text-xs text-[#475569] font-medium italic">{buildCheck.reason}</p>
               )}
             </div>
           )}
@@ -306,13 +314,13 @@ const RentRow: React.FC<{ label: string; amount: number; active: boolean }> = ({
   active,
 }) => (
   <div
-    className={`flex items-center justify-between px-2 py-0.5 rounded ${
+    className={`flex items-center justify-between px-2.5 py-1 rounded-lg ${
       active
-        ? 'bg-[#D4AF37]/20 text-[#F3D678] font-bold border border-[#D4AF37]/40'
-        : 'text-[#C9D6D1]'
+        ? 'bg-[#FDE68A] text-[#78350F] font-extrabold border-2 border-[#D97706] shadow-xs'
+        : 'text-[#1E293B] font-medium'
     }`}
   >
     <span className="font-sans">{label}</span>
-    <span>{formatCurrency(amount)}</span>
+    <span className="font-extrabold">{formatCurrency(amount)}</span>
   </div>
 );

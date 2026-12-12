@@ -73,36 +73,36 @@ export const App: React.FC = () => {
       {/* Floating Live Toast Stack */}
       {toasts.length > 0 && (
         <div
-          className="fixed top-14 right-3 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none"
+          className="fixed top-16 right-3 z-50 flex flex-col gap-2.5 max-w-md w-[calc(100vw-1.5rem)] pointer-events-none"
           aria-live="polite"
         >
           {toasts.map((t) => (
             <div
               key={t.id}
-              className={`pointer-events-auto rounded-xl px-3.5 py-2.5 shadow-xl border flex items-start justify-between gap-2 text-xs backdrop-blur-md ${
+              className={`pointer-events-auto rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-start justify-between gap-2.5 text-sm font-semibold backdrop-blur-md ${
                 t.tone === 'error'
-                  ? 'bg-rose-950/95 border-rose-400/50 text-rose-100'
+                  ? 'bg-rose-950 border-rose-400 text-rose-100'
                   : t.tone === 'success'
-                    ? 'bg-[#14231E]/95 border-emerald-400/40 text-[#F5F7F6]'
-                    : 'bg-[#141D1A]/95 border-[#D4AF37]/40 text-[#F5F7F6]'
+                    ? 'bg-[#122920] border-emerald-400 text-white'
+                    : 'bg-[#172E25] border-[#FFD15C] text-white'
               }`}
             >
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-2.5">
                 {t.tone === 'error' ? (
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" />
                 ) : t.tone === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 ) : (
-                  <Info className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                  <Info className="w-5 h-5 text-[#FFD15C] shrink-0 mt-0.5" />
                 )}
                 <span className="leading-snug">{t.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(t.id)}
-                className="text-white/60 hover:text-white shrink-0"
+                className="text-white/75 hover:text-white shrink-0"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           ))}

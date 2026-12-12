@@ -17,16 +17,16 @@ export const GROUP_META: Record<
   PropertyGroup,
   { label: string; colorHex: string; textOnColor: '#FFFFFF' | '#0D1311'; count: number }
 > = {
-  brown: { label: 'Brown', colorHex: '#8B4A2B', textOnColor: '#FFFFFF', count: 2 },
-  light_blue: { label: 'Light Blue', colorHex: '#6EC6F5', textOnColor: '#0D1311', count: 3 },
-  pink: { label: 'Pink', colorHex: '#D93A96', textOnColor: '#FFFFFF', count: 3 },
-  orange: { label: 'Orange', colorHex: '#F58220', textOnColor: '#0D1311', count: 3 },
-  red: { label: 'Red', colorHex: '#E32636', textOnColor: '#FFFFFF', count: 3 },
-  yellow: { label: 'Yellow', colorHex: '#F2CC27', textOnColor: '#0D1311', count: 3 },
-  green: { label: 'Green', colorHex: '#1FB25A', textOnColor: '#FFFFFF', count: 3 },
-  dark_blue: { label: 'Dark Blue', colorHex: '#1A5FB4', textOnColor: '#FFFFFF', count: 2 },
-  railroad: { label: 'Railroads', colorHex: '#334155', textOnColor: '#FFFFFF', count: 4 },
-  utility: { label: 'Utilities', colorHex: '#64748B', textOnColor: '#FFFFFF', count: 2 },
+  brown: { label: 'Brown', colorHex: '#8B4513', textOnColor: '#FFFFFF', count: 2 },
+  light_blue: { label: 'Light Blue', colorHex: '#38BDF8', textOnColor: '#0D1311', count: 3 },
+  pink: { label: 'Pink', colorHex: '#EC4899', textOnColor: '#FFFFFF', count: 3 },
+  orange: { label: 'Orange', colorHex: '#FF7A00', textOnColor: '#0D1311', count: 3 },
+  red: { label: 'Red', colorHex: '#EF233C', textOnColor: '#FFFFFF', count: 3 },
+  yellow: { label: 'Yellow', colorHex: '#FACC15', textOnColor: '#0D1311', count: 3 },
+  green: { label: 'Green', colorHex: '#16A34A', textOnColor: '#FFFFFF', count: 3 },
+  dark_blue: { label: 'Dark Blue', colorHex: '#1D4ED8', textOnColor: '#FFFFFF', count: 2 },
+  railroad: { label: 'Railroads', colorHex: '#1E293B', textOnColor: '#FFFFFF', count: 4 },
+  utility: { label: 'Utilities', colorHex: '#475569', textOnColor: '#FFFFFF', count: 2 },
 };
 
 function makeStreet(

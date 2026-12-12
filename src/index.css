@@ -2,19 +2,34 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #0D1311;
-    --bg-card: #141D1A;
-    --bg-elevated: #1A2622;
-    --gold-accent: #D4AF37;
-    --gold-bright: #F3D678;
-    --text-primary: #F5F7F6;
-    --text-muted: #98ABA4;
+    --bg-canvas: #0E1D17;
+    --bg-card: #172E25;
+    --bg-elevated: #203D31;
+    --gold-accent: #FFD15C;
+    --gold-deep: #F0B429;
+    --text-primary: #FFFFFF;
+    --text-secondary: #D7EBE2;
+  }
+
+  html {
+    /* Larger root scale for effortless tabletop & phone visibility */
+    font-size: 17px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 18px;
+    }
   }
 
   html,
   body {
-    background-color: #0D1311;
-    color: #F5F7F6;
+    background-color: #0E1D17;
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(31, 178, 90, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 85% 5%, rgba(255, 209, 92, 0.14) 0%, transparent 42%);
+    background-attachment: fixed;
+    color: #FFFFFF;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
@@ -29,21 +44,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle dark scrollbars */
+/* Crisp elevated card glow utilities */
+.vault-card {
+  background: linear-gradient(180deg, #1B352B 0%, #142820 100%);
+  border: 1.5px solid rgba(110, 200, 160, 0.28);
+  box-shadow:
+    0 10px 28px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.vault-card-gold {
+  background: linear-gradient(180deg, #213B30 0%, #152921 100%);
+  border: 2px solid rgba(255, 209, 92, 0.65);
+  box-shadow:
+    0 12px 32px -6px rgba(0, 0, 0, 0.6),
+    0 0 22px -6px rgba(255, 209, 92, 0.22),
+    inset 0 1px 0 rgba(255, 230, 150, 0.16);
+}
+
+/* Custom high-visibility scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0D1311;
+  background: #0E1D17;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #24352F;
+  background: #2F5647;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+  background: #FFD15C;
 }

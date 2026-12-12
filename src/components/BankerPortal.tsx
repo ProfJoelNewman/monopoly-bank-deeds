@@ -94,7 +94,9 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
   const [selectedIssuePropId, setSelectedIssuePropId] = useState<string>('');
   const [selectedIssuePlayerId, setSelectedIssuePlayerId] = useState<string>('');
   const [auctionBidPrice, setAuctionBidPrice] = useState<string>('');
-  const [deedFilter, setDeedFilter] = useState<'unowned' | 'all' | 'owned' | 'mortgaged' | PropertyGroup>('unowned');
+  const [deedFilter, setDeedFilter] = useState<
+    'unowned' | 'all' | 'owned' | 'mortgaged' | PropertyGroup
+  >('unowned');
 
   const activePlayers = useMemo(
     () => gameState.players.filter((p) => !p.isBankrupt),
@@ -155,21 +157,21 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
     : null;
 
   return (
-    <div className="min-h-screen bg-[#0D1311] text-[#F5F7F6] pb-12">
-      {/* Top Device / Proxy / Demo Switcher Bar */}
-      <div className="sticky top-0 z-30 bg-[#0D1311]/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+    <div className="min-h-screen text-white pb-14">
+      {/* High-Visibility Sticky Device / Proxy / Demo Switcher Header */}
+      <div className="sticky top-0 z-30 bg-[#0B1712]/95 backdrop-blur-md border-b-2 border-[#FFD15C]/40 shadow-xl">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 max-w-full">
             <button
               type="button"
               onClick={() => onSelectViewSeat(null)}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-extrabold border-2 transition ${
                 bankerViewSeatId === null
-                  ? 'bg-[#D4AF37] text-[#0D1311] border-[#D4AF37]'
-                  : 'bg-[#141D1A] text-[#C9D6D1] border-white/10 hover:border-[#D4AF37]/50'
+                  ? 'bg-[#FFD15C] text-[#0B1712] border-[#FFD15C] shadow-md shadow-[#FFD15C]/25'
+                  : 'bg-[#172E25] text-white border-white/20 hover:border-[#FFD15C]'
               }`}
             >
-              <Landmark className="w-3.5 h-3.5" />
+              <Landmark className="w-4 h-4" />
               Banker Portal
             </button>
 
@@ -180,15 +182,21 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                   key={p.id}
                   type="button"
                   onClick={() => onSelectViewSeat(p.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold border-2 transition ${
                     bankerViewSeatId === p.id
-                      ? 'bg-emerald-400 text-[#0D1311] border-emerald-400 font-bold'
-                      : 'bg-[#141D1A] text-[#C9D6D1] border-white/10 hover:border-emerald-400/50'
+                      ? 'bg-emerald-400 text-[#0B1712] border-emerald-300 font-extrabold shadow-md shadow-emerald-400/25'
+                      : 'bg-[#172E25] text-white border-white/20 hover:border-emerald-400'
                   }`}
                 >
-                  <span>{tok?.emoji}</span>
+                  <span className="text-base">{tok?.emoji}</span>
                   <span>{p.name}</span>
-                  <span className="font-currency opacity-80">{formatCurrency(p.cash)}</span>
+                  <span
+                    className={`font-currency font-extrabold ${
+                      bankerViewSeatId === p.id ? 'text-[#0B1712]' : 'text-[#4ADE80]'
+                    }`}
+                  >
+                    {formatCurrency(p.cash)}
+                  </span>
                 </button>
               );
             })}
@@ -196,8 +204,8 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
           <div className="flex items-center gap-2 shrink-0 ml-auto">
             {isDemoMode && (
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] font-bold">
-                <Sparkles className="w-3 h-3" /> Demo Switcher Active
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-400/20 border-2 border-sky-400/60 text-sky-200 text-xs font-extrabold">
+                <Sparkles className="w-3.5 h-3.5" /> Demo Switcher Active
               </span>
             )}
             <button
@@ -206,9 +214,9 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 setQrTargetPlayerId(null);
                 setShowQrModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D4AF37] text-[#0D1311] font-bold text-xs hover:bg-[#F3D678] transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm hover:bg-[#FFE08A] shadow-md transition"
             >
-              <QrCode className="w-3.5 h-3.5" />
+              <QrCode className="w-4 h-4" />
               <span>QR &amp; Join Link ({gameState.roomCode})</span>
             </button>
             <button
@@ -220,28 +228,28 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                   ? `Undo: ${gameState.undoStack[0].label}`
                   : 'No transactions to undo'
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141D1A] border border-white/15 text-xs font-semibold text-[#F3D678] hover:border-[#D4AF37] disabled:opacity-35 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1A342A] border-2 border-[#FFD15C]/50 text-sm font-extrabold text-[#FFE08A] hover:bg-[#234538] disabled:opacity-35 transition"
             >
-              <Undo2 className="w-3.5 h-3.5" />
+              <Undo2 className="w-4 h-4" />
               <span className="hidden sm:inline">Undo</span>
             </button>
             <button
               type="button"
               onClick={() => setShowRulesModal(true)}
-              className="p-2 rounded-xl bg-[#141D1A] border border-white/15 text-[#C9D6D1] hover:text-white"
+              className="p-2.5 rounded-xl bg-[#1A342A] border-2 border-white/20 text-white hover:border-[#FFD15C]"
               title="House Rules & Settings"
               aria-label="House Rules and Settings"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-5 h-5" />
             </button>
             <button
               type="button"
               onClick={onExit}
-              className="p-2 rounded-xl bg-[#141D1A] border border-white/15 text-[#98ABA4] hover:text-rose-300"
+              className="p-2.5 rounded-xl bg-[#1A342A] border-2 border-white/20 text-[#D7EBE2] hover:text-rose-300 hover:border-rose-400"
               title="Exit to Home"
               aria-label="Exit to Home"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -249,9 +257,9 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
       {/* If Banker switched to a Simulated / Proxy Player Seat View, render their Mobile Wallet */}
       {bankerViewSeatId !== null ? (
-        <div className="pt-2">
-          <div className="max-w-lg mx-auto px-3.5 mb-1">
-            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 flex items-center justify-between text-xs text-emerald-300">
+        <div className="pt-3">
+          <div className="max-w-xl mx-auto px-3.5 mb-2">
+            <div className="rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 px-4 py-2.5 flex items-center justify-between text-sm text-emerald-200 font-semibold">
               <span>
                 Viewing Player Wallet on Banker Device — tap <strong>Banker Portal</strong> above to
                 return
@@ -259,7 +267,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectViewSeat(null)}
-                className="font-bold underline"
+                className="font-extrabold text-white underline ml-2 shrink-0"
               >
                 Back to Bank
               </button>
@@ -281,17 +289,17 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
         /* ===================================================================== */
         /* MAIN BANKER COMMAND CENTER                                            */
         /* ===================================================================== */
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
           {/* Winner Banner */}
           {winner && (
-            <div className="rounded-2xl bg-gradient-to-r from-amber-500/20 via-[#D4AF37]/25 to-emerald-500/20 border-2 border-[#D4AF37] p-5 flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center gap-3">
-                <Crown className="w-9 h-9 text-[#D4AF37]" />
+            <div className="rounded-3xl bg-gradient-to-r from-amber-500/30 via-[#FFD15C]/30 to-emerald-500/30 border-2 border-[#FFD15C] p-6 flex items-center justify-between flex-wrap gap-4 shadow-2xl">
+              <div className="flex items-center gap-4">
+                <Crown className="w-11 h-11 text-[#FFD15C]" />
                 <div>
-                  <div className="text-xs uppercase tracking-widest text-[#F3D678] font-bold">
+                  <div className="text-xs sm:text-sm uppercase tracking-widest text-[#FFE08A] font-extrabold">
                     Monopoly Champion
                   </div>
-                  <h2 className="font-display text-2xl font-bold text-[#F5F7F6]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
                     {winner.name} Wins the Game! (Net Worth:{' '}
                     {formatCurrency(calculatePlayerNetWorth(gameState, winner.id))})
                   </h2>
@@ -300,7 +308,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
               <button
                 type="button"
                 onClick={() => onDispatch({ type: 'UNDO_LAST' })}
-                className="px-4 py-2 rounded-xl bg-[#0D1311] border border-[#D4AF37]/50 text-xs font-semibold text-[#F3D678]"
+                className="px-4 py-2.5 rounded-xl bg-[#0B1712] border-2 border-[#FFD15C] text-sm font-extrabold text-[#FFE08A]"
               >
                 Undo Final Elimination
               </button>
@@ -308,15 +316,15 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
           )}
 
           {/* Executive Status Strip: Room Sync, Free Parking Vault, Building Inventory */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Card 1: Room & Sync Telemetry */}
-            <div className="rounded-2xl bg-[#141D1A] border border-white/10 p-4 flex flex-col justify-between space-y-3">
+            <div className="vault-card-gold rounded-3xl p-5 flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] uppercase tracking-widest text-[#98ABA4] block">
+                  <span className="text-xs uppercase tracking-widest font-extrabold text-[#D7EBE2] block">
                     Authoritative Bank Room
                   </span>
-                  <span className="font-currency text-2xl font-extrabold tracking-[0.18em] text-[#D4AF37]">
+                  <span className="font-currency text-3xl sm:text-4xl font-extrabold tracking-[0.2em] text-[#FFD15C] drop-shadow">
                     {gameState.roomCode}
                   </span>
                 </div>
@@ -326,66 +334,64 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                     setQrTargetPlayerId(null);
                     setShowQrModal(true);
                   }}
-                  className="p-2.5 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37]/25 transition"
+                  className="p-3 rounded-2xl bg-[#FFD15C] text-[#0B1712] hover:bg-[#FFE08A] shadow-lg transition"
                   title="Open Join QR Code"
                 >
-                  <QrCode className="w-6 h-6" />
+                  <QrCode className="w-7 h-7" />
                 </button>
               </div>
 
-              <div className="text-xs space-y-1 text-[#98ABA4]">
+              <div className="text-sm space-y-1.5 text-[#E2F2EB] font-medium">
                 <div className="flex items-center gap-2">
                   <Wifi
-                    className={`w-3.5 h-3.5 ${
+                    className={`w-4 h-4 shrink-0 ${
                       transportStatus.peerConnected || transportStatus.wssConnected
                         ? 'text-emerald-400'
-                        : 'text-amber-400'
+                        : 'text-amber-300'
                     }`}
                   />
                   <span>
-                    P2P WebRTC: {transportStatus.peerConnected ? 'Online' : 'Standby'} (
-                    {transportStatus.peerCount} direct) • Relay: {transportStatus.wssBrokerName}
+                    P2P: <strong>{transportStatus.peerConnected ? 'Online' : 'Standby'}</strong> (
+                    {transportStatus.peerCount}) • Relay:{' '}
+                    <strong>{transportStatus.wssBrokerName}</strong>
                   </span>
                 </div>
                 <div>
-                  Rules: Pass GO{' '}
-                  <strong className="font-currency text-[#F5F7F6]">
+                  Pass GO:{' '}
+                  <strong className="font-currency text-[#4ADE80]">
                     {formatCurrency(gameState.rules.passGoAmount)}
                   </strong>{' '}
-                  • Even Build{' '}
-                  <strong className="text-[#F5F7F6]">
+                  • Even Build:{' '}
+                  <strong className="text-white">
                     {gameState.rules.evenBuilding ? 'ON' : 'OFF'}
                   </strong>
                 </div>
               </div>
             </div>
 
-            {/* Card 2: Free Parking Vault */}
-            <div className="rounded-2xl bg-[#141D1A] border border-amber-500/35 p-4 flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
+            {/* Card 2: Free Parking Vault (Warm Amber Highlight) */}
+            <div className="rounded-3xl bg-gradient-to-b from-amber-500/25 to-[#152921] border-2 border-amber-400/80 p-5 flex flex-col justify-between space-y-4 shadow-xl">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-amber-300 font-bold">
-                    <CarFront className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-2 text-xs sm:text-sm uppercase tracking-wider text-amber-200 font-extrabold">
+                    <CarFront className="w-4 h-4 text-amber-300" />
                     <span>
                       Free Parking Vault (
-                      {gameState.rules.freeParkingMode === 'jackpot'
-                        ? 'Collects Taxes/Fines'
-                        : 'Classic $0'}
-                      )
+                      {gameState.rules.freeParkingMode === 'jackpot' ? 'Jackpot ON' : 'Classic $0'})
                     </span>
                   </div>
-                  <div className="font-currency text-3xl font-extrabold text-amber-300 mt-0.5">
+                  <div className="font-currency text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1 drop-shadow">
                     {formatCurrency(gameState.freeParkingPot)}
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() =>
                       onDispatch({ type: 'BANK_SEED_FREE_PARKING', amount: 100, mode: 'add' })
                     }
-                    className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-200 font-currency text-[11px] font-bold hover:bg-amber-500/25"
+                    className="px-3 py-1.5 rounded-xl bg-amber-400/25 border-2 border-amber-300/60 text-amber-100 font-currency text-xs sm:text-sm font-extrabold hover:bg-amber-400/35"
                   >
                     +Seed $100
                   </button>
@@ -395,7 +401,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       onClick={() =>
                         onDispatch({ type: 'BANK_SEED_FREE_PARKING', amount: 0, mode: 'set' })
                       }
-                      className="px-2.5 py-1 rounded-lg bg-white/5 text-[#98ABA4] text-[10px] hover:text-white"
+                      className="px-3 py-1 rounded-xl bg-black/30 text-[#D7EBE2] text-xs font-bold hover:text-white"
                     >
                       Reset $0
                     </button>
@@ -404,16 +410,16 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
               </div>
 
               {gameState.freeParkingRequests.length > 0 && (
-                <div className="rounded-xl bg-amber-500/15 border border-amber-400/40 px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="text-amber-200 font-semibold">
+                <div className="rounded-2xl bg-amber-400/20 border-2 border-amber-300 px-3.5 py-2.5 flex items-center justify-between text-sm">
+                  <span className="text-white font-extrabold">
                     {
                       gameState.players.find(
                         (p) => p.id === gameState.freeParkingRequests[0].playerId,
                       )?.name
                     }{' '}
-                    requested pot!
+                    claimed pot!
                   </span>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -423,7 +429,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                           approvedByBanker: true,
                         })
                       }
-                      className="px-2.5 py-1 rounded-lg bg-amber-400 text-[#0D1311] font-bold"
+                      className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#0B1712] font-extrabold"
                     >
                       Approve
                     </button>
@@ -435,7 +441,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                           requestId: gameState.freeParkingRequests[0].id,
                         })
                       }
-                      className="px-2 py-1 rounded-lg bg-black/40 text-white"
+                      className="px-2.5 py-1.5 rounded-xl bg-black/50 text-white font-bold"
                     >
                       ✕
                     </button>
@@ -449,7 +455,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                     value={effectiveFpWinnerId}
                     onChange={(e) => setFpWinnerId(e.target.value)}
                     aria-label="Free Parking recipient"
-                    className="flex-1 rounded-xl bg-[#0D1311] border border-white/15 px-2.5 py-1.5 text-xs"
+                    className="flex-1 rounded-xl bg-[#0B1712] border-2 border-amber-400/50 px-3 py-2 text-sm font-bold text-white"
                   >
                     {activePlayers.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -467,7 +473,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         approvedByBanker: true,
                       })
                     }
-                    className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#0D1311] font-bold text-xs hover:bg-amber-300 disabled:opacity-35"
+                    className="px-4 py-2 rounded-xl bg-amber-400 text-[#0B1712] font-extrabold text-sm hover:bg-amber-300 disabled:opacity-35 shadow"
                   >
                     Award Pot
                   </button>
@@ -476,33 +482,33 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
             </div>
 
             {/* Card 3: Bank House & Hotel Reserve (32 Houses / 12 Hotels) */}
-            <div className="rounded-2xl bg-[#141D1A] border border-white/10 p-4 flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-wider text-[#98ABA4] font-bold">
-                  Bank Building Inventory
+            <div className="vault-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm uppercase tracking-wider text-[#D7EBE2] font-extrabold">
+                  Bank Building Reserve
                 </span>
                 <button
                   type="button"
                   disabled={activePlayers.length < 2}
                   onClick={() => setShowTradeModal(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/40 text-indigo-300 text-xs font-semibold hover:bg-indigo-500/25 disabled:opacity-35"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/25 border-2 border-indigo-400/70 text-indigo-100 text-xs sm:text-sm font-extrabold hover:bg-indigo-500/35 disabled:opacity-35"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <ArrowLeftRight className="w-4 h-4" />
                   Execute Trade
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-[#0D1311] border border-white/10 p-2.5">
-                  <div className="flex items-center justify-between text-xs text-emerald-300 font-semibold">
-                    <span className="flex items-center gap-1">
-                      <Home className="w-3.5 h-3.5" /> Houses
+                <div className="rounded-2xl bg-[#0B1712] border-2 border-emerald-400/40 p-3.5">
+                  <div className="flex items-center justify-between text-sm text-emerald-300 font-extrabold">
+                    <span className="flex items-center gap-1.5">
+                      <Home className="w-4 h-4" /> Houses
                     </span>
-                    <span className="font-currency">
+                    <span className="font-currency text-base">
                       {gameState.bankHouses}/{MAX_BANK_HOUSES}
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="mt-2.5 h-2.5 rounded-full bg-white/10 overflow-hidden">
                     <div
                       className="h-full bg-emerald-400"
                       style={{ width: `${(gameState.bankHouses / MAX_BANK_HOUSES) * 100}%` }}
@@ -510,18 +516,18 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#0D1311] border border-white/10 p-2.5">
-                  <div className="flex items-center justify-between text-xs text-[#F3D678] font-semibold">
-                    <span className="flex items-center gap-1">
-                      <Building2 className="w-3.5 h-3.5" /> Hotels
+                <div className="rounded-2xl bg-[#0B1712] border-2 border-[#FFD15C]/45 p-3.5">
+                  <div className="flex items-center justify-between text-sm text-[#FFD15C] font-extrabold">
+                    <span className="flex items-center gap-1.5">
+                      <Building2 className="w-4 h-4" /> Hotels
                     </span>
-                    <span className="font-currency">
+                    <span className="font-currency text-base">
                       {gameState.bankHotels}/{MAX_BANK_HOTELS}
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="mt-2.5 h-2.5 rounded-full bg-white/10 overflow-hidden">
                     <div
-                      className="h-full bg-[#D4AF37]"
+                      className="h-full bg-[#FFD15C]"
                       style={{ width: `${(gameState.bankHotels / MAX_BANK_HOTELS) * 100}%` }}
                     />
                   </div>
@@ -532,18 +538,18 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
           {/* Active Live Phone Auction Control Banner */}
           {gameState.activeAuction && (
-            <div className="rounded-2xl bg-purple-950/60 border-2 border-purple-400/60 p-4 flex items-center justify-between flex-wrap gap-4">
-              <div className="space-y-0.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-purple-200 flex items-center gap-2">
-                  <Gavel className="w-4 h-4 text-[#D4AF37]" />
+            <div className="rounded-3xl bg-purple-950/85 border-2 border-purple-400 p-5 flex items-center justify-between flex-wrap gap-4 shadow-2xl">
+              <div className="space-y-1">
+                <div className="text-sm font-extrabold uppercase tracking-wider text-purple-200 flex items-center gap-2">
+                  <Gavel className="w-5 h-5 text-[#FFD15C]" />
                   <span>
                     Live Phone Auction Open:{' '}
                     {PROPERTY_BY_ID[gameState.activeAuction.propertyId]?.name}
                   </span>
                 </div>
-                <div className="text-sm font-currency">
+                <div className="text-base font-currency">
                   Current High Bid:{' '}
-                  <strong className="text-[#F3D678] text-lg">
+                  <strong className="text-[#FFD15C] text-2xl font-extrabold">
                     {formatCurrency(gameState.activeAuction.highBid)}
                   </strong>{' '}
                   {gameState.activeAuction.highBidderId
@@ -551,19 +557,19 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                     : '(Waiting for bids on phones…)'}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={!gameState.activeAuction.highBidderId}
                   onClick={() => onDispatch({ type: 'COMPLETE_AUCTION' })}
-                  className="px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#0D1311] font-bold text-xs hover:bg-[#F3D678] disabled:opacity-40"
+                  className="px-5 py-3 rounded-2xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm hover:bg-[#FFE08A] disabled:opacity-40"
                 >
                   🔨 Sold! Award Deed
                 </button>
                 <button
                   type="button"
                   onClick={() => onDispatch({ type: 'CANCEL_AUCTION' })}
-                  className="px-3 py-2.5 rounded-xl bg-white/10 text-xs font-semibold"
+                  className="px-4 py-3 rounded-2xl bg-white/15 text-sm font-extrabold"
                 >
                   Cancel
                 </button>
@@ -576,13 +582,13 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
             {/* LEFT 8 COLS: Players Roster + Property Issuance & All 28 Deeds */}
             <div className="lg:col-span-8 space-y-6">
               {/* SECTION 1: PLAYERS ROSTER & ADD PLAYER / PROXY */}
-              <section className="rounded-2xl bg-[#141D1A] border border-white/10 p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2">
+              <section className="vault-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-[#F5F7F6]">
+                    <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white">
                       Players &amp; Quick Bank Desk ({gameState.players.length}/8)
                     </h2>
-                    <p className="text-xs text-[#98ABA4]">
+                    <p className="text-sm text-[#D7EBE2] mt-0.5">
                       Players can scan the QR code on their phones, or add Proxy seats here for kids
                       without phones.
                     </p>
@@ -592,7 +598,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => onDispatch({ type: 'START_GAME' })}
-                      className="px-4 py-2 rounded-xl bg-emerald-500 text-[#0D1311] font-bold text-xs hover:bg-emerald-400"
+                      className="px-5 py-2.5 rounded-2xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm hover:bg-emerald-300 shadow-lg"
                     >
                       Start Official Game
                     </button>
@@ -603,21 +609,21 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 {gameState.players.length < 8 && (
                   <form
                     onSubmit={handleAddPlayer}
-                    className="rounded-xl bg-[#0D1311] border border-white/10 p-3 flex flex-wrap items-center gap-2.5"
+                    className="rounded-2xl bg-[#0B1712] border-2 border-white/15 p-3.5 flex flex-wrap items-center gap-3"
                   >
-                    <UserPlus className="w-4 h-4 text-[#D4AF37] shrink-0 hidden sm:block" />
+                    <UserPlus className="w-5 h-5 text-[#FFD15C] shrink-0 hidden sm:block" />
                     <input
                       type="text"
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
                       placeholder="Add player name…"
-                      className="flex-1 min-w-[140px] rounded-lg bg-[#141D1A] border border-white/15 px-3 py-2 text-xs text-[#F5F7F6]"
+                      className="flex-1 min-w-[150px] rounded-xl bg-[#172E25] border-2 border-white/20 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-[#B8D4C8]"
                     />
                     <select
                       value={playerToken}
                       onChange={(e) => setPlayerToken(e.target.value as PlayerTokenId)}
                       aria-label="Player Token"
-                      className="rounded-lg bg-[#141D1A] border border-white/15 px-2.5 py-2 text-xs"
+                      className="rounded-xl bg-[#172E25] border-2 border-white/20 px-3 py-2.5 text-sm font-bold text-white"
                     >
                       {PLAYER_TOKENS.map((t) => (
                         <option
@@ -629,33 +635,33 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <label className="flex items-center gap-1.5 text-xs text-[#C9D6D1] cursor-pointer px-1">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-[#E2F2EB] cursor-pointer px-1">
                       <input
                         type="checkbox"
                         checked={isProxyPlayer}
                         onChange={(e) => setIsProxyPlayer(e.target.checked)}
-                        className="accent-[#D4AF37]"
+                        className="w-4 h-4 accent-[#FFD15C]"
                       />
                       <span>Proxy (No Phone)</span>
                     </label>
                     <button
                       type="submit"
                       disabled={!playerName.trim()}
-                      className="px-3.5 py-2 rounded-lg bg-[#D4AF37] text-[#0D1311] font-bold text-xs hover:bg-[#F3D678] disabled:opacity-40 flex items-center gap-1"
+                      className="px-4 py-2.5 rounded-xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm hover:bg-[#FFE08A] disabled:opacity-40 flex items-center gap-1.5 shadow"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Player
+                      <Plus className="w-4 h-4" /> Add Player
                     </button>
                   </form>
                 )}
 
                 {/* Player Cards Grid */}
                 {gameState.players.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-[#98ABA4]">
+                  <div className="rounded-2xl border-2 border-dashed border-white/25 p-8 text-center text-base text-[#D7EBE2] font-medium">
                     Add players above or click <strong>QR &amp; Join Link</strong> so everyone can
                     scan in from their phone!
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {gameState.players.map((p) => {
                       const tok = PLAYER_TOKENS.find((t) => t.id === p.token);
                       const deeds = getPlayerProperties(gameState, p.id);
@@ -664,32 +670,35 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       return (
                         <div
                           key={p.id}
-                          className={`rounded-2xl border p-4 space-y-3 transition ${
+                          style={{ borderLeftColor: p.accentColor, borderLeftWidth: '6px' }}
+                          className={`rounded-2xl border-2 p-4 sm:p-5 space-y-3.5 transition shadow-lg ${
                             p.isBankrupt
-                              ? 'bg-[#0D1311]/50 border-rose-500/30 opacity-65'
-                              : 'bg-[#0D1311] border-white/10 hover:border-[#D4AF37]/40'
+                              ? 'bg-[#0B1712]/60 border-rose-500/40 opacity-65'
+                              : 'bg-[#0E1E18] border-white/20 hover:border-[#FFD15C]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="text-2xl">{tok?.emoji}</span>
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="text-3xl">{tok?.emoji}</span>
                               <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-sm truncate">{p.name}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-extrabold text-lg text-white truncate">
+                                    {p.name}
+                                  </span>
                                   {p.isProxy ? (
-                                    <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">
+                                    <span className="px-2 py-0.5 rounded-md bg-sky-400/25 border border-sky-400/50 text-sky-200 text-xs font-extrabold">
                                       PROXY
                                     </span>
                                   ) : (
                                     <span
-                                      className={`w-2 h-2 rounded-full ${
-                                        p.connected ? 'bg-emerald-400' : 'bg-slate-500'
+                                      className={`w-2.5 h-2.5 rounded-full ${
+                                        p.connected ? 'bg-emerald-400' : 'bg-slate-400'
                                       }`}
                                       title={p.connected ? 'Phone connected' : 'Awaiting phone'}
                                     />
                                   )}
                                 </div>
-                                <div className="text-[11px] text-[#98ABA4] font-currency">
+                                <div className="text-xs sm:text-sm text-[#D7EBE2] font-currency font-semibold mt-0.5">
                                   Worth {formatCurrency(worth)} • {deeds.length} deeds
                                   {houses + hotels > 0 ? ` • ${houses}H/${hotels}Htl` : ''}
                                 </div>
@@ -697,7 +706,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                             </div>
 
                             <div className="text-right shrink-0">
-                              <div className="font-currency text-xl font-extrabold text-[#D4AF37]">
+                              <div className="font-currency text-2xl sm:text-3xl font-extrabold text-[#4ADE80] drop-shadow-xs">
                                 {formatCurrency(p.cash)}
                               </div>
                               <button
@@ -706,16 +715,16 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                                   setQrTargetPlayerId(p.id);
                                   setShowQrModal(true);
                                 }}
-                                className="text-[11px] text-[#98ABA4] hover:text-[#D4AF37] inline-flex items-center gap-1"
+                                className="text-xs font-bold text-[#FFD15C] hover:underline inline-flex items-center gap-1 mt-0.5"
                               >
-                                <QrCode className="w-3 h-3" /> Seat QR
+                                <QrCode className="w-3.5 h-3.5" /> Seat QR
                               </button>
                             </div>
                           </div>
 
-                          {/* Color Dot Strip of Owned Properties */}
+                          {/* Vivid Color Badges of Owned Properties */}
                           {deeds.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
+                            <div className="flex flex-wrap gap-1.5">
                               {deeds.map((ps) => {
                                 const d = PROPERTY_BY_ID[ps.propertyId];
                                 return (
@@ -723,9 +732,9 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                                     key={ps.propertyId}
                                     title={`${d?.name}${ps.mortgaged ? ' (Mortgaged)' : ''}`}
                                     style={{ backgroundColor: d?.colorHex }}
-                                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                      d?.textOnColor === '#0D1311' ? 'text-[#0D1311]' : 'text-white'
-                                    } ${ps.mortgaged ? 'opacity-40 line-through' : ''}`}
+                                    className={`px-2 py-0.5 rounded-md text-xs font-extrabold border border-black/30 shadow-xs ${
+                                      d?.textOnColor === '#0D1311' ? 'text-[#0B1712]' : 'text-white'
+                                    } ${ps.mortgaged ? 'opacity-45 line-through' : ''}`}
                                   >
                                     {d?.shortName}
                                   </span>
@@ -736,25 +745,25 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
                           {/* Quick 1-Tap Banker Actions */}
                           {!p.isBankrupt && (
-                            <div className="grid grid-cols-3 gap-1.5 pt-1">
+                            <div className="grid grid-cols-3 gap-2 pt-1">
                               <button
                                 type="button"
                                 onClick={() => onDispatch({ type: 'PASS_GO', playerId: p.id })}
-                                className="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold text-xs hover:bg-emerald-500/25"
+                                className="py-2.5 px-2 rounded-xl bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-200 font-extrabold text-xs sm:text-sm hover:bg-emerald-500/35 transition"
                               >
                                 +{formatCurrency(gameState.rules.passGoAmount)} GO
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setCashModalPlayerId(p.id)}
-                                className="py-1.5 px-2 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#F3D678] font-bold text-xs hover:bg-[#D4AF37]/25"
+                                className="py-2.5 px-2 rounded-xl bg-[#FFD15C]/20 border-2 border-[#FFD15C]/65 text-[#FFE08A] font-extrabold text-xs sm:text-sm hover:bg-[#FFD15C]/35 transition"
                               >
                                 Chest / +/-$
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onSelectViewSeat(p.id)}
-                                className="py-1.5 px-2 rounded-lg bg-white/5 border border-white/15 text-[#E5ECE9] font-semibold text-xs hover:border-white/30"
+                                className="py-2.5 px-2 rounded-xl bg-[#1B352B] border-2 border-white/25 text-white font-extrabold text-xs sm:text-sm hover:border-[#FFD15C] transition"
                               >
                                 Open Wallet
                               </button>
@@ -768,13 +777,13 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
               </section>
 
               {/* SECTION 2: PROPERTY ISSUANCE, AUCTIONS & 28-DEED REGISTRY */}
-              <section className="rounded-2xl bg-[#141D1A] border border-white/10 p-4 sm:p-5 space-y-4">
+              <section className="vault-card rounded-3xl p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-[#F5F7F6]">
+                    <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white">
                       Title Deed Issuance &amp; Auctions ({unownedDeeds.length} in Bank)
                     </h2>
-                    <p className="text-xs text-[#98ABA4]">
+                    <p className="text-sm text-[#D7EBE2] mt-0.5">
                       Sell deeds at official list price, award verbal auctions at custom bid prices,
                       or launch live phone bidding.
                     </p>
@@ -783,17 +792,17 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
                 {/* Fast Issuance & Auction Bar */}
                 {unownedDeeds.length > 0 && activePlayers.length > 0 && (
-                  <div className="rounded-xl bg-[#0D1311] border border-[#D4AF37]/35 p-3.5 space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="rounded-2xl bg-[#0B1712] border-2 border-[#FFD15C]/65 p-4 space-y-4 shadow-lg">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] text-[#98ABA4] mb-1">
+                        <label className="block text-xs font-extrabold uppercase tracking-wider text-[#FFD15C] mb-1.5">
                           Unowned Property
                         </label>
                         <select
                           value={effectiveIssuePropId}
                           onChange={(e) => setSelectedIssuePropId(e.target.value)}
                           aria-label="Select unowned property"
-                          className="w-full rounded-lg bg-[#141D1A] border border-white/15 px-3 py-2 text-xs text-[#F5F7F6]"
+                          className="w-full rounded-xl bg-[#172E25] border-2 border-white/25 px-3 py-2.5 text-sm font-bold text-white"
                         >
                           {unownedDeeds.map((d) => (
                             <option key={d.id} value={d.id}>
@@ -804,14 +813,14 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-[#98ABA4] mb-1">
+                        <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1.5">
                           Assign to Player
                         </label>
                         <select
                           value={effectiveIssuePlayerId}
                           onChange={(e) => setSelectedIssuePlayerId(e.target.value)}
                           aria-label="Select buyer player"
-                          className="w-full rounded-lg bg-[#141D1A] border border-white/15 px-3 py-2 text-xs text-[#F5F7F6]"
+                          className="w-full rounded-xl bg-[#172E25] border-2 border-white/25 px-3 py-2.5 text-sm font-bold text-white"
                         >
                           {activePlayers.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -822,7 +831,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-[#98ABA4] mb-1">
+                        <label className="block text-xs font-extrabold uppercase tracking-wider text-purple-300 mb-1.5">
                           Auction / Custom Bid ($)
                         </label>
                         <input
@@ -831,12 +840,12 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                           value={auctionBidPrice}
                           onChange={(e) => setAuctionBidPrice(e.target.value)}
                           placeholder={`List: ${PROPERTY_BY_ID[effectiveIssuePropId]?.price ?? 0}`}
-                          className="w-full rounded-lg bg-[#141D1A] border border-white/15 px-3 py-2 font-currency text-xs text-[#F5F7F6]"
+                          className="w-full rounded-xl bg-[#172E25] border-2 border-white/25 px-3 py-2.5 font-currency font-bold text-sm text-white placeholder-[#B8D4C8]"
                         />
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -846,7 +855,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                             propertyId: effectiveIssuePropId,
                           })
                         }
-                        className="px-4 py-2 rounded-xl bg-[#D4AF37] text-[#0D1311] font-bold text-xs hover:bg-[#F3D678]"
+                        className="px-4 py-2.5 rounded-xl bg-[#FFD15C] text-[#0B1712] font-extrabold text-sm hover:bg-[#FFE08A] shadow"
                       >
                         Issue at List (
                         {formatCurrency(PROPERTY_BY_ID[effectiveIssuePropId]?.price ?? 0)})
@@ -865,7 +874,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                           });
                           if (res.ok) setAuctionBidPrice('');
                         }}
-                        className="px-4 py-2 rounded-xl bg-purple-400 text-[#0D1311] font-bold text-xs hover:bg-purple-300 disabled:opacity-35"
+                        className="px-4 py-2.5 rounded-xl bg-purple-400 text-[#0B1712] font-extrabold text-sm hover:bg-purple-300 disabled:opacity-35 shadow"
                       >
                         🔨 Award Auction Bid (
                         {auctionBidPrice ? formatCurrency(Number(auctionBidPrice)) : '$…'})
@@ -880,7 +889,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                             startingBid: 10,
                           })
                         }
-                        className="px-3.5 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold text-xs hover:bg-purple-500/30"
+                        className="px-4 py-2.5 rounded-xl bg-purple-500/25 border-2 border-purple-400/70 text-purple-100 font-extrabold text-sm hover:bg-purple-500/35"
                       >
                         Start Live Phone Auction
                       </button>
@@ -889,17 +898,15 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 )}
 
                 {/* Get Out of Jail Free Cards Assignment */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(['chance_goojf', 'chest_goojf'] as const).map((cid) => {
                     const card = gameState.jailCards[cid];
                     return (
                       <div
                         key={cid}
-                        className="rounded-xl bg-[#0D1311] border border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                        className="rounded-2xl bg-[#0B1712] border-2 border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm"
                       >
-                        <span className="truncate font-semibold text-[#C9D6D1]">
-                          🎟️ {card.label}
-                        </span>
+                        <span className="truncate font-bold text-white">🎟️ {card.label}</span>
                         <select
                           value={card.ownerId ?? ''}
                           onChange={(e) =>
@@ -909,7 +916,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                               playerId: e.target.value || null,
                             })
                           }
-                          className="rounded-lg bg-[#141D1A] border border-white/15 px-2 py-1 text-xs text-[#D4AF37]"
+                          className="rounded-xl bg-[#172E25] border-2 border-[#FFD15C]/50 px-2.5 py-1.5 text-xs sm:text-sm font-extrabold text-[#FFD15C]"
                         >
                           <option value="">In Deck</option>
                           {activePlayers.map((p) => (
@@ -924,7 +931,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 </div>
 
                 {/* Filter Tabs for All 28 Deeds */}
-                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                <div className="flex gap-2 overflow-x-auto pb-1">
                   {[
                     { id: 'unowned', label: `Unowned (${unownedDeeds.length})` },
                     { id: 'owned', label: `Owned (${28 - unownedDeeds.length})` },
@@ -940,10 +947,10 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                           tab.id as 'unowned' | 'all' | 'owned' | 'mortgaged' | PropertyGroup,
                         )
                       }
-                      className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                      className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${
                         deedFilter === tab.id
-                          ? 'bg-[#D4AF37] text-[#0D1311] border-[#D4AF37]'
-                          : 'bg-[#0D1311] text-[#98ABA4] border-white/10 hover:text-white'
+                          ? 'bg-[#FFD15C] text-[#0B1712] border-[#FFD15C] shadow'
+                          : 'bg-[#0B1712] text-[#D7EBE2] border-white/15 hover:border-[#FFD15C]/50 hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -951,7 +958,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-1">
                   {filteredDeeds.map((d) => {
                     const ps = gameState.properties[d.id];
                     return (
@@ -972,7 +979,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
 
             {/* RIGHT 4 COLS: LIVE FILTERABLE TRANSACTION LEDGER */}
             <div className="lg:col-span-4">
-              <LedgerFeed entries={gameState.ledger} maxHeightClass="max-h-[780px]" />
+              <LedgerFeed entries={gameState.ledger} maxHeightClass="max-h-[860px]" />
             </div>
           </div>
         </div>
@@ -983,30 +990,30 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
       {/* ===================================================================== */}
       {cashModalPlayer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#141D1A] border border-[#D4AF37]/40 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0D1311] border-b border-white/10">
-              <h3 className="font-display text-sm font-bold text-[#F5F7F6]">
-                Bank Operations for {cashModalPlayer.name} ({formatCurrency(cashModalPlayer.cash)})
+          <div className="w-full max-w-lg vault-card-gold rounded-3xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0F2019] border-b border-white/15">
+              <h3 className="font-display text-base sm:text-lg font-extrabold text-white">
+                Bank Operations: {cashModalPlayer.name} ({formatCurrency(cashModalPlayer.cash)})
               </h3>
               <button
                 type="button"
                 onClick={() => setCashModalPlayerId(null)}
-                className="text-[#98ABA4] hover:text-white"
+                className="text-[#D7EBE2] hover:text-white"
               >
-                <X className="w-5 h-5" />
+                <X className="w-6 h-6" />
               </button>
             </div>
 
-            <div className="p-4 space-y-4">
+            <div className="p-5 space-y-5">
               <div>
-                <div className="text-xs font-semibold text-[#98ABA4] mb-2">
+                <div className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FFD15C] mb-2.5">
                   1-Tap Chance &amp; Community Chest Payouts
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {BANK_PAYOUT_PRESETS.slice(0, 6).map((preset) => (
                     <button
                       key={preset.label}
@@ -1020,10 +1027,10 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         });
                         setCashModalPlayerId(null);
                       }}
-                      className="p-2 rounded-xl bg-[#0D1311] border border-white/10 hover:border-emerald-400/50 text-left text-xs"
+                      className="p-3 rounded-xl bg-[#0B1712] border-2 border-white/15 hover:border-emerald-400 text-left text-sm transition"
                     >
-                      <div className="font-semibold truncate">{preset.label}</div>
-                      <div className="font-currency text-emerald-400">
+                      <div className="font-bold text-white truncate">{preset.label}</div>
+                      <div className="font-currency font-extrabold text-emerald-400 mt-0.5">
                         +{formatCurrency(preset.amount)}
                       </div>
                     </button>
@@ -1031,8 +1038,8 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 space-y-2.5">
-                <div className="text-xs font-semibold text-[#C9D6D1]">
+              <div className="pt-4 border-t border-white/15 space-y-3">
+                <div className="text-sm font-extrabold text-white">
                   Custom Bank Credit or Debit Adjustment
                 </div>
                 <input
@@ -1041,16 +1048,16 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                   value={customAdjustAmt}
                   onChange={(e) => setCustomAdjustAmt(e.target.value)}
                   placeholder="Dollar amount ($)"
-                  className="w-full rounded-xl bg-[#0D1311] border border-white/15 px-3 py-2 font-currency text-sm"
+                  className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3.5 py-2.5 font-currency font-bold text-base text-white"
                 />
                 <input
                   type="text"
                   value={customAdjustReason}
                   onChange={(e) => setCustomAdjustReason(e.target.value)}
                   placeholder="Reason / Audit memo"
-                  className="w-full rounded-xl bg-[#0D1311] border border-white/15 px-3 py-2 text-xs"
+                  className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3.5 py-2.5 text-sm text-white"
                 />
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     disabled={!Number(customAdjustAmt)}
@@ -1067,7 +1074,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         setCashModalPlayerId(null);
                       }
                     }}
-                    className="py-2.5 rounded-xl bg-emerald-500 text-[#0D1311] font-bold text-xs disabled:opacity-40"
+                    className="py-3 rounded-xl bg-emerald-400 text-[#0B1712] font-extrabold text-sm disabled:opacity-40"
                   >
                     + Credit Player
                   </button>
@@ -1087,7 +1094,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         setCashModalPlayerId(null);
                       }
                     }}
-                    className="py-2.5 rounded-xl bg-rose-500 text-white font-bold text-xs disabled:opacity-40"
+                    className="py-3 rounded-xl bg-rose-500 text-white font-extrabold text-sm disabled:opacity-40"
                   >
                     - Charge to Bank
                   </button>
@@ -1103,29 +1110,31 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
       {/* ===================================================================== */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#141D1A] border border-[#D4AF37]/40 overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#0D1311] border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#D4AF37]" />
-                <h3 className="font-display text-base font-bold">Game Setup &amp; House Rules</h3>
+          <div className="w-full max-w-lg vault-card-gold rounded-3xl overflow-hidden my-auto">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0F2019] border-b border-white/15">
+              <div className="flex items-center gap-2.5">
+                <Sliders className="w-5 h-5 text-[#FFD15C]" />
+                <h3 className="font-display text-lg font-extrabold">
+                  Game Setup &amp; House Rules
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                className="text-[#98ABA4] hover:text-white"
+                className="text-[#D7EBE2] hover:text-white"
               >
-                <X className="w-5 h-5" />
+                <X className="w-6 h-6" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="p-6 space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[#98ABA4] mb-1">Starting Cash ($)</label>
+                  <label className="block font-bold text-[#D7EBE2] mb-1">Starting Cash ($)</label>
                   <input
                     type="number"
                     step={100}
@@ -1137,11 +1146,11 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         rules: { startingCash: Number(e.target.value) || 1500 },
                       })
                     }
-                    className="w-full rounded-xl bg-[#0D1311] border border-white/15 px-3 py-2 font-currency text-sm"
+                    className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 font-currency font-bold text-base text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#98ABA4] mb-1">Pass GO Salary ($)</label>
+                  <label className="block font-bold text-[#D7EBE2] mb-1">Pass GO Salary ($)</label>
                   <input
                     type="number"
                     step={50}
@@ -1153,13 +1162,13 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                         rules: { passGoAmount: Number(e.target.value) || 200 },
                       })
                     }
-                    className="w-full rounded-xl bg-[#0D1311] border border-white/15 px-3 py-2 font-currency text-sm"
+                    className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 font-currency font-bold text-base text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#98ABA4] mb-1">Free Parking Rule</label>
+                <label className="block font-bold text-[#D7EBE2] mb-1">Free Parking Rule</label>
                 <select
                   value={gameState.rules.freeParkingMode}
                   onChange={(e) =>
@@ -1168,7 +1177,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       rules: { freeParkingMode: e.target.value as 'classic' | 'jackpot' },
                     })
                   }
-                  className="w-full rounded-xl bg-[#0D1311] border border-white/15 px-3 py-2.5 text-xs"
+                  className="w-full rounded-xl bg-[#0B1712] border-2 border-white/20 px-3 py-2.5 text-sm font-bold text-white"
                 >
                   <option value="jackpot">
                     House Rule: Taxes, Bail &amp; Fines accumulate in Free Parking Pot
@@ -1179,7 +1188,7 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                 </select>
               </div>
 
-              <label className="flex items-center justify-between py-1 cursor-pointer">
+              <label className="flex items-center justify-between py-1.5 cursor-pointer font-medium">
                 <span>Double Salary ($400) for Exact Landing on GO</span>
                 <input
                   type="checkbox"
@@ -1190,11 +1199,11 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       rules: { landOnGoDouble: e.target.checked },
                     })
                   }
-                  className="accent-[#D4AF37]"
+                  className="w-5 h-5 accent-[#FFD15C]"
                 />
               </label>
 
-              <label className="flex items-center justify-between py-1 cursor-pointer">
+              <label className="flex items-center justify-between py-1.5 cursor-pointer font-medium">
                 <span>Enforce Official Even-Building Rule</span>
                 <input
                   type="checkbox"
@@ -1205,11 +1214,11 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       rules: { evenBuilding: e.target.checked },
                     })
                   }
-                  className="accent-[#D4AF37]"
+                  className="w-5 h-5 accent-[#FFD15C]"
                 />
               </label>
 
-              <label className="flex items-center justify-between py-1 cursor-pointer">
+              <label className="flex items-center justify-between py-1.5 cursor-pointer font-medium">
                 <span>Enforce 32 Houses / 12 Hotels Supply Cap</span>
                 <input
                   type="checkbox"
@@ -1220,11 +1229,11 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       rules: { enforceBuildingSupply: e.target.checked },
                     })
                   }
-                  className="accent-[#D4AF37]"
+                  className="w-5 h-5 accent-[#FFD15C]"
                 />
               </label>
 
-              <label className="flex items-center justify-between py-1 cursor-pointer">
+              <label className="flex items-center justify-between py-1.5 cursor-pointer font-medium">
                 <span>Require Banker Approval on Player Free Parking Claims</span>
                 <input
                   type="checkbox"
@@ -1235,25 +1244,25 @@ export const BankerPortal: React.FC<BankerPortalProps> = ({
                       rules: { requireBankerApprovalForFreeParking: e.target.checked },
                     })
                   }
-                  className="accent-[#D4AF37]"
+                  className="w-5 h-5 accent-[#FFD15C]"
                 />
               </label>
 
-              <div className="pt-3 border-t border-white/10 flex justify-between items-center">
+              <div className="pt-4 border-t border-white/15 flex justify-between items-center">
                 <button
                   type="button"
                   onClick={() => {
                     setShowRulesModal(false);
                     onStartFreshGame();
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-semibold"
+                  className="px-4 py-2.5 rounded-xl bg-rose-500/20 border-2 border-rose-400/60 text-rose-200 font-extrabold"
                 >
                   Open New Room / Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowRulesModal(false)}
-                  className="px-5 py-2 rounded-xl bg-[#D4AF37] text-[#0D1311] font-bold"
+                  className="px-6 py-2.5 rounded-xl bg-[#FFD15C] text-[#0B1712] font-extrabold"
                 >
                   Done
                 </button>
